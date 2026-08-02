@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чек-лист: поездка на фестиваль на автомобиле</title>
+<style>
+  :root{
+    --bg:#0f1220;
+    --card:#1a1e33;
+    --card2:#20253f;
+    --accent:#ff6b4a;
+    --accent2:#4ad0ff;
+    --text:#eef0fb;
+    --muted:#9aa0c3;
+    --done:#38d996;
+    --danger:#ff4d6d;
+    --border:#2c3153;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#0f1220 0%,#12162a 100%);
+    color:var(--text);
+    line-height:1.5;
+    padding-bottom:60px;
+  }
+  header{
+    padding:28px 20px 20px;
+    text-align:center;
+    background:radial-gradient(circle at 50% -20%, rgba(255,107,74,.25), transparent 60%);
+    border-bottom:1px solid var(--border);
+  }
+  header h1{
+    margin:0 0 6px;
+    font-size:1.7rem;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p.subtitle{margin:0;color:var(--muted);font-size:.95rem;}
+
+  .trip-info{
+    max-width:900px;margin:20px auto 0;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;padding:0 20px;
+  }
+  .trip-info input{
+    background:var(--card);
+    border:1px solid var(--border);
+    color:var(--text);
+    padding:10px 12px;
+    border-radius:10px;
+    font-size:.9rem;
+    width:100%;
+  }
+  .trip-info input::placeholder{color:var(--muted);}
+
+  .progress-wrap{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,18,32,.92);
+    backdrop-filter:blur(6px);
+    padding:12px 20px;
+    border-bottom:1px solid var(--border);
+  }
+  .progress-inner{max-width:900px;margin:0 auto;}
+  .progress-bar-bg{
+    background:var(--card2);
+    border-radius:20px;
+    height:14px;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .progress-bar-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--done));
+    transition:width .3s ease;
+  }
+  .progress-text{
+    display:flex;justify-content:space-between;
+    font-size:.8rem;color:var(--muted);margin-top:6px;
+  }
+
+  nav.jump{
+    max-width:900px;margin:16px auto 0;
+    display:flex;flex-wrap:wrap;gap:8px;
+    padding:0 20px;justify-content:center;
+  }
+  nav.jump a{
+    color:var(--text);
+    text-decoration:none;
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:.8rem;
+    white-space:nowrap;
+  }
+  nav.jump a:hover{border-color:var(--accent);}
+
+  main{max-width:900px;margin:24px auto;padding:0 20px;}
+
+  section.category{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:16px;
+    margin-bottom:20px;
+    overflow:hidden;
+  }
+  section.category h2{
+    margin:0;
+    padding:16px 18px;
+    font-size:1.1rem;
+    display:flex;align-items:center;gap:10px;
+    cursor:pointer;
+    user-select:none;
+  }
+  section.category h2 .emoji{font-size:1.3rem;}
+  section.category h2 .count{
+    margin-left:auto;font-size:.78rem;color:var(--muted);font-weight:400;
+    background:var(--card2);padding:3px 10px;border-radius:20px;
+  }
+  section.category h2 .arrow{transition:transform .2s ease;color:var(--muted);font-size:.9rem;}
+  section.category.collapsed h2 .arrow{transform:rotate(-90deg);}
+  section.category .items{
+    padding:0 18px 16px;
+    display:grid;gap:2px;
+  }
+  section.category.collapsed .items{display:none;}
+
+  label.item{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:9px 8px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:.94rem;
+  }
+  label.item:hover{background:var(--card2);}
+  label.item input[type="checkbox"]{
+    appearance:none;
+    -webkit-appearance:none;
+    width:20px;height:20px;
+    min-width:20px;
+    border:2px solid var(--border);
+    border-radius:6px;
+    background:var(--card2);
+    display:grid;place-content:center;
+    cursor:pointer;
+    margin-top:1px;
+  }
+  label.item input[type="checkbox"]::after{
+    content:"";
+    width:11px;height:11px;
+    clip-path:polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 45% 62%);
+    background:var(--bg);
+    transform:scale(0);
+    transition:transform .15s ease;
+  }
+  label.item input[type="checkbox"]:checked{
+    background:var(--done);
+    border-color:var(--done);
+  }
+  label.item input[type="checkbox"]:checked::after{transform:scale(1);}
+  label.item span.txt{flex:1;}
+  label.item input[type="checkbox"]:checked ~ span.txt{
+    color:var(--muted);
+    text-decoration:line-through;
+  }
+
+  .add-row{
+    display:flex;gap:8px;margin-top:8px;padding:0 8px;
+  }
+  .add-row input{
+    flex:1;background:var(--card2);border:1px dashed var(--border);
+    color:var(--text);padding:8px 10px;border-radius:8px;font-size:.85rem;
+  }
+  .add-row button{
+    background:var(--accent2);border:none;color:#08111a;
+    padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem;
+  }
+
+  .info-box{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-left:4px solid var(--accent2);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:20px;
+  }
+  .info-box h2{margin-top:0;font-size:1.1rem;display:flex;gap:10px;align-items:center;}
+  .info-box h3{font-size:.95rem;color:var(--accent2);margin:14px 0 6px;}
+  .info-box ul{margin:6px 0;padding-left:20px;}
+  .info-box li{margin-bottom:5px;font-size:.92rem;}
+  .info-box p{font-size:.9rem;color:var(--muted);}
+
+  .warning-box{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-left:4px solid var(--danger);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:20px;
+  }
+  .warning-box h2{margin-top:0;font-size:1.1rem;color:var(--danger);display:flex;gap:10px;align-items:center;}
+  .warning-box .note{
+    font-size:.85rem;color:var(--muted);
+    background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:12px;
+  }
+
+  .prohibited-grid{display:grid;gap:2px;}
+  label.forbid{
+    display:flex;align-items:flex-start;gap:10px;
+    padding:8px;border-radius:10px;cursor:pointer;font-size:.9rem;
+  }
+  label.forbid:hover{background:var(--card2);}
+  label.forbid input{margin-top:3px;accent-color:var(--danger);width:16px;height:16px;cursor:pointer;}
+  label.forbid input:checked ~ span{color:var(--muted);text-decoration:line-through;}
+
+  .toolbar{
+    max-width:900px;margin:0 auto 30px;padding:0 20px;
+    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  }
+  .toolbar button{
+    background:var(--card);border:1px solid var(--border);color:var(--text);
+    padding:10px 18px;border-radius:10px;cursor:pointer;font-size:.85rem;
+  }
+  .toolbar button.danger{border-color:var(--danger);color:var(--danger);}
+  .toolbar button:hover{filter:brightness(1.15);}
+
+  footer{
+    max-width:900px;margin:0 auto;padding:20px;
+    color:var(--muted);font-size:.78rem;text-align:center;
+    border-top:1px solid var(--border);
+  }
+  footer a{color:var(--accent2);}
+
+  @media print{
+    .progress-wrap,nav.jump,.toolbar,.add-row{display:none!important;}
+    body{background:#fff;color:#000;}
+    section.category,.info-box,.warning-box{border:1px solid #ccc;background:#fff;}
+    section.category.collapsed .items{display:grid!important;}
+    section.category h2 .arrow{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🚐 Чек-лист: поездка на фестиваль на машине</h1>
+  <p class="subtitle">Отмечайте пункты по мере сборов — прогресс сохраняется в этом браузере автоматически</p>
+  <div class="trip-info">
+    <input type="text" id="fest-name" placeholder="Название фестиваля">
+    <input type="text" id="fest-dates" placeholder="Даты поездки">
+    <input type="text" id="fest-place" placeholder="Место проведения">
+    <input type="text" id="fest-people" placeholder="Количество человек в машине">
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div class="progress-text"><span id="progressLabel">Собрано: 0 из 0</span><span id="progressPct">0%</span></div>
+  </div>
+</div>
+
+<nav class="jump">
+  <a href="#docs">📄 Документы</a>
+  <a href="#sleep">⛺ Сон</a>
+  <a href="#clothes">🧥 Одежда</a>
+  <a href="#hygiene">🩹 Гигиена</a>
+  <a href="#kitchen">🍳 Кухня</a>
+  <a href="#comfort">🎈 Мелочи</a>
+  <a href="#parking">🅿️ Стоянка</a>
+  <a href="#forbidden">🚫 Запрещено</a>
+</nav>
+
+<main>
+
+  <section class="category" id="docs">
+    <h2 onclick="toggle(this)"><span class="emoji">📄</span> Документы и финансы <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="doc-1"><span class="txt">Паспорт / удостоверение личности</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-2"><span class="txt">Билеты на фестиваль (электронные + распечатанная копия)</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-3"><span class="txt">Водительское удостоверение</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-4"><span class="txt">СТС и полис ОСАГО на автомобиль</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-5"><span class="txt">Доверенность на авто (если едете не на своей машине)</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-6"><span class="txt">Бронирование парковки / автокемпинга (ваучер или письмо-подтверждение)</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-7"><span class="txt">Наличные деньги разными купюрами</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-8"><span class="txt">Банковские карты (минимум две, от разных банков)</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-9"><span class="txt">Небольшой резерв денег «на всякий случай», отдельно от основного кошелька</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-10"><span class="txt">Фото/скан всех документов в телефоне и облаке</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-11"><span class="txt">Список экстренных контактов (родные, страховая, эвакуатор)</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-12"><span class="txt">Power bank + зарядки/кабели для телефона и навигатора</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-13"><span class="txt">Распечатанная схема фестиваля и кемпинга</span></label>
+      <label class="item"><input type="checkbox" data-id="doc-14"><span class="txt">Проверка ОСАГО/техосмотра на актуальность дат</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'docs','doc')">+</button></div>
+    </div>
+  </section>
+
+  <section class="category" id="sleep">
+    <h2 onclick="toggle(this)"><span class="emoji">⛺</span> Снаряжение для сна <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="sl-1"><span class="txt">Палатка (проверена дома: все дуги, колышки и растяжки на месте)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-2"><span class="txt">Молоток или кувалдочка для колышков</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-3"><span class="txt">Ремкомплект палатки (скотч-заплатки, запасные колышки, шнур)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-4"><span class="txt">Спальный мешок (с температурным режимом под ночи в этом регионе)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-5"><span class="txt">Туристический коврик или самонадувающийся матрас</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-6"><span class="txt">Насос для матраса (ручной или от прикуривателя)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-7"><span class="txt">Подушка (надувная или обычная)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-8"><span class="txt">Плед / дополнительное одеяло на холодные ночи</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-9"><span class="txt">Тент-навес (тарп) от дождя и солнца над лагерем</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-10"><span class="txt">Стойки/палки и паракорд для растяжки тента</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-11"><span class="txt">Коврик-подстилка под дно палатки (защита от влаги и камней)</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-12"><span class="txt">Налобный фонарь + фонарь-лампа для палатки</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-13"><span class="txt">Запасные батарейки / powerbank для фонарей</span></label>
+      <label class="item"><input type="checkbox" data-id="sl-14"><span class="txt">Беруши и маска для сна (шум лагеря и раннее солнце)</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'sleep','sl')">+</button></div>
+    </div>
+  </section>
+
+  <section class="category" id="clothes">
+    <h2 onclick="toggle(this)"><span class="emoji">🧥</span> Одежда (на любую погоду) <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="cl-1"><span class="txt">Непромокаемый дождевик или мембранная куртка</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-2"><span class="txt">Теплая флисовая кофта / худи</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-3"><span class="txt">Термобелье на холодные ночи</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-4"><span class="txt">Футболки и майки (по числу дней + запас)</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-5"><span class="txt">Шорты / легкие штаны на жаркую погоду</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-6"><span class="txt">Плотные треккинговые штаны на холод и грязь</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-7"><span class="txt">Теплая шапка</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-8"><span class="txt">Кепка / панама от солнца</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-9"><span class="txt">Перчатки на прохладные вечера</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-10"><span class="txt">Носки: несколько хлопковых пар + пара теплых</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-11"><span class="txt">Удобные разношенные кроссовки для ходьбы</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-12"><span class="txt">Резиновые сапоги или непромокаемая обувь (грязь на кемпинге)</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-13"><span class="txt">Тапки/сланцы для лагеря и душа</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-14"><span class="txt">Купальник/плавки, если рядом водоем</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-15"><span class="txt">Солнцезащитные очки</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-16"><span class="txt">Бафф / шарф</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-17"><span class="txt">Запасной полный комплект одежды на случай, если промокнете</span></label>
+      <label class="item"><input type="checkbox" data-id="cl-18"><span class="txt">Пакеты для мокрой/грязной одежды</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'clothes','cl')">+</button></div>
+    </div>
+  </section>
+
+  <section class="category" id="hygiene">
+    <h2 onclick="toggle(this)"><span class="emoji">🩹</span> Гигиена и аптечка <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="hy-1"><span class="txt">Зубная щетка и паста</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-2"><span class="txt">Влажные салфетки (большая упаковка)</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-3"><span class="txt">Сухой шампунь</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-4"><span class="txt">Туалетная бумага в непромокаемой упаковке</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-5"><span class="txt">Быстросохнущее полотенце</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-6"><span class="txt">Мыло / гель для душа (желательно биоразлагаемый)</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-7"><span class="txt">Дезодорант</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-8"><span class="txt">Солнцезащитный крем SPF 30+</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-9"><span class="txt">Репеллент от комаров и клещей</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-10"><span class="txt">Личные гигиенические принадлежности</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-11"><span class="txt">Аптечка: бинт, пластыри (в т.ч. от мозолей), антисептик</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-12"><span class="txt">Обезболивающее и жаропонижающее</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-13"><span class="txt">Средство от расстройства желудка / сорбент</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-14"><span class="txt">Антигистаминное (аллергия, укусы насекомых)</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-15"><span class="txt">Личные лекарства по рецепту (с запасом)</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-16"><span class="txt">Пластырь-набор от мозолей, эластичный бинт</span></label>
+      <label class="item"><input type="checkbox" data-id="hy-17"><span class="txt">Беруши для сна и защиты слуха у сцены</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'hygiene','hy')">+</button></div>
+    </div>
+  </section>
+
+  <section class="category" id="kitchen">
+    <h2 onclick="toggle(this)"><span class="emoji">🍳</span> Кухонный блок для машины <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="kt-1"><span class="txt">Портативная газовая плита + запасные баллоны</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-2"><span class="txt">Зажигалка/спички в непромокаемой упаковке (несколько штук)</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-3"><span class="txt">Кастрюля/казан и сковорода</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-4"><span class="txt">Многоразовая посуда: тарелки, кружки, приборы по числу людей</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-5"><span class="txt">Кухонный нож и разделочная доска</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-6"><span class="txt">Консервный нож / штопор</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-7"><span class="txt">Губка, средство для мытья посуды, полотенце для рук</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-8"><span class="txt">Мусорные пакеты (плотные, с запасом)</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-9"><span class="txt">Питьевая вода из расчета 3–4 л на человека в день</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-10"><span class="txt">Канистры/бутыли для технической воды (мытье, умывание)</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-11"><span class="txt">Автохолодильник или термосумка со льдом/аккумуляторами холода</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-12"><span class="txt">Складной стол и стулья</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-13"><span class="txt">Клеенка на стол</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-14"><span class="txt">Термос для горячих напитков</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-15"><span class="txt">Чай, кофе, соль, специи в отдельном пакете</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-16"><span class="txt">Продукты долгого хранения: крупы, консервы, сухари, снеки</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-17"><span class="txt">Zip-lock пакеты и контейнеры для остатков еды</span></label>
+      <label class="item"><input type="checkbox" data-id="kt-18"><span class="txt">Инвертор или адаптер для розетки от прикуривателя</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'kitchen','kt')">+</button></div>
+    </div>
+  </section>
+
+  <section class="category" id="comfort">
+    <h2 onclick="toggle(this)"><span class="emoji">🎈</span> Комфортные мелочи <span class="count"></span><span class="arrow">▾</span></h2>
+    <div class="items">
+      <label class="item"><input type="checkbox" data-id="cf-1"><span class="txt">Складные кресла для отдыха у машины</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-2"><span class="txt">Гамак</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-3"><span class="txt">Портативная колонка</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-4"><span class="txt">Гирлянда на солнечных батареях / светодиодная лента для лагеря</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-5"><span class="txt">Настольные игры / карты</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-6"><span class="txt">Книга или заранее скачанные подкасты/музыка</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-7"><span class="txt">Power bank повышенной емкости для всей компании</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-8"><span class="txt">Складной шатер/тент для тени у машины</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-9"><span class="txt">Наушники</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-10"><span class="txt">Веревка для сушки вещей и прищепки</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-11"><span class="txt">Скотч и стяжки-хомуты (универсально выручают)</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-12"><span class="txt">Небольшая лопата и трос — вытащить машину, если увязла</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-13"><span class="txt">Фотоаппарат / экшн-камера</span></label>
+      <label class="item"><input type="checkbox" data-id="cf-14"><span class="txt">Дождевой чехол или пленка на рюкзак</span></label>
+      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'comfort','cf')">+</button></div>
+    </div>
+  </section>
+
+  <div class="info-box" id="parking">
+    <h2>🅿️ Как выбрать место для стоянки машины и лагеря</h2>
+    <p>Так как вы едете на автомобиле, площадка играет двойную роль — и парковка, и база для палатки. Несколько практических правил:</p>
+    <h3>Расположение и рельеф</h3>
+    <ul>
+      <li>Выбирайте ровный и сухой участок на небольшой возвышенности — низины заливает при любом дожде, а возвышенность обычно продувается и меньше страдает от комаров (<a href="https://www.sportmaster.ru/media/articles/40769276/" target="_blank" rel="noopener">Sportmaster</a>).</li>
+      <li>Перед установкой палатки уберите камни, ветки и шишки — они будут мешать спать и могут повредить дно палатки (<a href="https://www.sportmaster.ru/media/articles/40769276/" target="_blank" rel="noopener">Sportmaster</a>).</li>
+      <li>Не паркуйтесь прямо под деревьями: падающие ветки, смола и птичий помет — обычная история для многодневного лагеря.</li>
+      <li>Если грунт грунтовый, оцените риск размокания при дожде — в этом поможет ранее собранная лопата и трос на случай, если машина увязнет.</li>
+    </ul>
+    <h3>Логистика на территории</h3>
+    <ul>
+      <li>Приезжайте заранее, до пиковой волны машин — так останется выбор между ближними к выходу и более тихими местами.</li>
+      <li>Заранее уточните зонирование кемпинга у организаторов: обычно есть зона для авто-кемпинга, тихая зона и семейная зона — выбирайте по своим приоритетам (шум ночью или удобство).</li>
+      <li>Оцените расстояние до сцены, туалетов и точек с водой — золотая середина обычно на 5–10 минут ходьбы от основных объектов, подальше от прямого шума колонок и генераторов.</li>
+      <li>Парковать машину лучше «носом наружу», в сторону будущего выезда — вечером в темноте и в толпе гораздо проще уехать, не маневрируя между соседями.</li>
+      <li>Запомните или сфотографируйте ориентиры рядом со стоянкой (номер сектора, приметное дерево, флаг) — ночью лагеря выглядят одинаково.</li>
+      <li>Держитесь подальше от мусорных контейнеров и работающих генераторов — это источники шума и запаха на всю ночь.</li>
+    </ul>
+  </div>
+
+  <div class="warning-box" id="forbidden">
+    <h2>🚫 Что обычно запрещено проносить на фестиваль</h2>
+    <div class="note">Точный список правил всегда индивидуален для конкретного фестиваля — обязательно сверьтесь с официальным регламентом вашего события. Ниже — типичный набор ограничений для музыкальных фестивалей с кемпингом.</div>
+    <div class="prohibited-grid">
+      <label class="forbid"><input type="checkbox"><span>Стеклянная тара любого вида</span></label>
+      <label class="forbid"><input type="checkbox"><span>Оружие, ножи с длинным лезвием, кастеты, ракетницы</span></label>
+      <label class="forbid"><input type="checkbox"><span>Пиротехника, фейерверки, дымовые шашки</span></label>
+      <label class="forbid"><input type="checkbox"><span>Наркотические и психотропные вещества</span></label>
+      <label class="forbid"><input type="checkbox"><span>Алкоголь свыше разрешенной нормы (или полностью, если ввоз запрещен правилами конкретного фестиваля)</span></label>
+      <label class="forbid"><input type="checkbox"><span>Открытый огонь, костры и мангалы вне отведенных зон</span></label>
+      <label class="forbid"><input type="checkbox"><span>Примусы, керосинки и грелки на жидком топливе (проверьте, разрешены ли газовые баллоны на конкретном фестивале)</span></label>
+      <label class="forbid"><input type="checkbox"><span>Дроны без согласования с организаторами</span></label>
+      <label class="forbid"><input type="checkbox"><span>Лазерные указки, мегафоны, сигнальные гудки, рации</span></label>
+      <label class="forbid"><input type="checkbox"><span>Профессиональная фото/видеотехника (сменная оптика, штативы) без аккредитации</span></label>
+      <label class="forbid"><input type="checkbox"><span>Скоропортящиеся продукты: вареные колбасы, мягкие сыры, консервы в жестяных банках, мягкие фрукты и овощи</span></label>
+      <label class="forbid"><input type="checkbox"><span>Колюще-режущие бытовые предметы (штопоры, ножницы, щипчики для бровей)</span></label>
+      <label class="forbid"><input type="checkbox"><span>Животные, если это прямо не разрешено правилами фестиваля</span></label>
+      <label class="forbid"><input type="checkbox"><span>Слишком большие сумки/рюкзаки сверх установленного лимита объема</span></label>
+      <label class="forbid"><input type="checkbox"><span>Атрибутика с металлическими шипами/цепями, самодельные украшения с острыми элементами</span></label>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-top:10px;">
+      Источники: практика немецкого фестиваля Summer Breeze (<a href="https://www.summer-breeze.de/de/festival-abc/verbote-verbotene-abgenommene-gegenstaende-utensilien-204428/" target="_blank" rel="noopener">Summer Breeze</a>) и правила фестиваля «Нашествие» (<a href="https://vlg.aif.ru/society/details/vyzhit_lyuboy_cenoy_sem_glavnyh_pravil_dlya_posetitelya_nashestviya" target="_blank" rel="noopener">АиФ</a>) — приведены как типовой ориентир, финальный список смотрите в правилах вашего фестиваля.
+    </p>
+  </div>
+
+</main>
+
+<div class="toolbar">
+  <button onclick="expandAll()">Развернуть все</button>
+  <button onclick="collapseAll()">Свернуть все</button>
+  <button onclick="window.print()">🖨️ Распечатать</button>
+  <button class="danger" onclick="resetAll()">Сбросить все галочки</button>
+</div>
+
+<footer>
+  Чек-лист сохраняет прогресс локально в этом браузере (localStorage). Откройте файл в том же браузере, чтобы продолжить с того же места.
+</footer>
+
+<script>
+const STORAGE_KEY = 'festival-checklist-v1';
+const INFO_KEY = 'festival-checklist-info-v1';
+
+function loadState(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ return {}; }
+}
+function saveState(state){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function refreshCounts(){
+  document.querySelectorAll('section.category').forEach(sec=>{
+    const boxes = sec.querySelectorAll('input[type="checkbox"]');
+    const checked = sec.querySelectorAll('input[type="checkbox"]:checked').length;
+    const countEl = sec.querySelector('.count');
+    if(countEl) countEl.textContent = checked + ' / ' + boxes.length;
+  });
+  const all = document.querySelectorAll('main input[type="checkbox"]');
+  const allChecked = document.querySelectorAll('main input[type="checkbox"]:checked');
+  const pct = all.length ? Math.round(allChecked.length/all.length*100) : 0;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = 'Собрано: '+allChecked.length+' из '+all.length;
+  document.getElementById('progressPct').textContent = pct+'%';
+}
+
+function initCheckboxes(){
+  const state = loadState();
+  let autoId = 0;
+  document.querySelectorAll('main input[type="checkbox"]').forEach(cb=>{
+    if(!cb.dataset.id){ cb.dataset.id = 'auto-'+(autoId++)+'-'+Math.random().toString(36).slice(2,7); }
+    if(state[cb.dataset.id]) cb.checked = true;
+    cb.addEventListener('change', ()=>{
+      const st = loadState();
+      st[cb.dataset.id] = cb.checked;
+      saveState(st);
+      refreshCounts();
+    });
+  });
+  refreshCounts();
+}
+
+function toggle(h2){
+  h2.parentElement.classList.toggle('collapsed');
+}
+function expandAll(){
+  document.querySelectorAll('section.category').forEach(s=>s.classList.remove('collapsed'));
+}
+function collapseAll(){
+  document.querySelectorAll('section.category').forEach(s=>s.classList.add('collapsed'));
+}
+function resetAll(){
+  if(!confirm('Сбросить все отмеченные пункты?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  document.querySelectorAll('main input[type="checkbox"]').forEach(cb=>cb.checked=false);
+  refreshCounts();
+}
+function addItem(btn, sectionId, prefix){
+  const input = btn.previousElementSibling;
+  const val = input.value.trim();
+  if(!val) return;
+  const label = document.createElement('label');
+  label.className='item';
+  const id = prefix+'-custom-'+Date.now();
+  label.innerHTML = '<input type="checkbox" data-id="'+id+'"><span class="txt"></span>';
+  label.querySelector('.txt').textContent = val;
+  btn.parentElement.parentElement.insertBefore(label, btn.parentElement);
+  input.value='';
+  const cb = label.querySelector('input');
+  cb.addEventListener('change', ()=>{
+    const st = loadState();
+    st[cb.dataset.id] = cb.checked;
+    saveState(st);
+    refreshCounts();
+  });
+  refreshCounts();
+}
+
+function loadTripInfo(){
+  const info = JSON.parse(localStorage.getItem(INFO_KEY) || '{}');
+  ['fest-name','fest-dates','fest-place','fest-people'].forEach(id=>{
+    if(info[id]) document.getElementById(id).value = info[id];
+    document.getElementById(id).addEventListener('input', ()=>{
+      const cur = JSON.parse(localStorage.getItem(INFO_KEY) || '{}');
+      cur[id] = document.getElementById(id).value;
+      localStorage.setItem(INFO_KEY, JSON.stringify(cur));
+    });
+  });
+}
+
+initCheckboxes();
+loadTripInfo();
+</script>
+
+</body>
+</html>
