@@ -1,571 +1,733 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Чек-лист: поездка на фестиваль на автомобиле</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта связей КД</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0f1220;
-    --card:#1a1e33;
-    --card2:#20253f;
-    --accent:#ff6b4a;
-    --accent2:#4ad0ff;
-    --text:#eef0fb;
-    --muted:#9aa0c3;
-    --done:#38d996;
-    --danger:#ff4d6d;
-    --border:#2c3153;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    background:linear-gradient(180deg,#0f1220 0%,#12162a 100%);
-    color:var(--text);
-    line-height:1.5;
-    padding-bottom:60px;
-  }
-  header{
-    padding:28px 20px 20px;
-    text-align:center;
-    background:radial-gradient(circle at 50% -20%, rgba(255,107,74,.25), transparent 60%);
-    border-bottom:1px solid var(--border);
-  }
-  header h1{
-    margin:0 0 6px;
-    font-size:1.7rem;
-    background:linear-gradient(90deg,var(--accent),var(--accent2));
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
-  }
-  header p.subtitle{margin:0;color:var(--muted);font-size:.95rem;}
-
-  .trip-info{
-    max-width:900px;margin:20px auto 0;
-    display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:10px;padding:0 20px;
-  }
-  .trip-info input{
-    background:var(--card);
-    border:1px solid var(--border);
-    color:var(--text);
-    padding:10px 12px;
-    border-radius:10px;
-    font-size:.9rem;
-    width:100%;
-  }
-  .trip-info input::placeholder{color:var(--muted);}
-
-  .progress-wrap{
-    position:sticky;top:0;z-index:50;
-    background:rgba(15,18,32,.92);
-    backdrop-filter:blur(6px);
-    padding:12px 20px;
-    border-bottom:1px solid var(--border);
-  }
-  .progress-inner{max-width:900px;margin:0 auto;}
-  .progress-bar-bg{
-    background:var(--card2);
-    border-radius:20px;
-    height:14px;
-    overflow:hidden;
-    border:1px solid var(--border);
-  }
-  .progress-bar-fill{
-    height:100%;
-    width:0%;
-    background:linear-gradient(90deg,var(--accent),var(--done));
-    transition:width .3s ease;
-  }
-  .progress-text{
-    display:flex;justify-content:space-between;
-    font-size:.8rem;color:var(--muted);margin-top:6px;
-  }
-
-  nav.jump{
-    max-width:900px;margin:16px auto 0;
-    display:flex;flex-wrap:wrap;gap:8px;
-    padding:0 20px;justify-content:center;
-  }
-  nav.jump a{
-    color:var(--text);
-    text-decoration:none;
-    background:var(--card);
-    border:1px solid var(--border);
-    padding:6px 12px;
-    border-radius:20px;
-    font-size:.8rem;
-    white-space:nowrap;
-  }
-  nav.jump a:hover{border-color:var(--accent);}
-
-  main{max-width:900px;margin:24px auto;padding:0 20px;}
-
-  section.category{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-radius:16px;
-    margin-bottom:20px;
-    overflow:hidden;
-  }
-  section.category h2{
-    margin:0;
-    padding:16px 18px;
-    font-size:1.1rem;
-    display:flex;align-items:center;gap:10px;
-    cursor:pointer;
-    user-select:none;
-  }
-  section.category h2 .emoji{font-size:1.3rem;}
-  section.category h2 .count{
-    margin-left:auto;font-size:.78rem;color:var(--muted);font-weight:400;
-    background:var(--card2);padding:3px 10px;border-radius:20px;
-  }
-  section.category h2 .arrow{transition:transform .2s ease;color:var(--muted);font-size:.9rem;}
-  section.category.collapsed h2 .arrow{transform:rotate(-90deg);}
-  section.category .items{
-    padding:0 18px 16px;
-    display:grid;gap:2px;
-  }
-  section.category.collapsed .items{display:none;}
-
-  label.item{
-    display:flex;align-items:flex-start;gap:10px;
-    padding:9px 8px;
-    border-radius:10px;
-    cursor:pointer;
-    font-size:.94rem;
-  }
-  label.item:hover{background:var(--card2);}
-  label.item input[type="checkbox"]{
-    appearance:none;
-    -webkit-appearance:none;
-    width:20px;height:20px;
-    min-width:20px;
-    border:2px solid var(--border);
-    border-radius:6px;
-    background:var(--card2);
-    display:grid;place-content:center;
-    cursor:pointer;
-    margin-top:1px;
-  }
-  label.item input[type="checkbox"]::after{
-    content:"";
-    width:11px;height:11px;
-    clip-path:polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 45% 62%);
-    background:var(--bg);
-    transform:scale(0);
-    transition:transform .15s ease;
-  }
-  label.item input[type="checkbox"]:checked{
-    background:var(--done);
-    border-color:var(--done);
-  }
-  label.item input[type="checkbox"]:checked::after{transform:scale(1);}
-  label.item span.txt{flex:1;}
-  label.item input[type="checkbox"]:checked ~ span.txt{
-    color:var(--muted);
-    text-decoration:line-through;
-  }
-
-  .add-row{
-    display:flex;gap:8px;margin-top:8px;padding:0 8px;
-  }
-  .add-row input{
-    flex:1;background:var(--card2);border:1px dashed var(--border);
-    color:var(--text);padding:8px 10px;border-radius:8px;font-size:.85rem;
-  }
-  .add-row button{
-    background:var(--accent2);border:none;color:#08111a;
-    padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:.85rem;
-  }
-
-  .info-box{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-left:4px solid var(--accent2);
-    border-radius:12px;
-    padding:16px 18px;
-    margin-bottom:20px;
-  }
-  .info-box h2{margin-top:0;font-size:1.1rem;display:flex;gap:10px;align-items:center;}
-  .info-box h3{font-size:.95rem;color:var(--accent2);margin:14px 0 6px;}
-  .info-box ul{margin:6px 0;padding-left:20px;}
-  .info-box li{margin-bottom:5px;font-size:.92rem;}
-  .info-box p{font-size:.9rem;color:var(--muted);}
-
-  .warning-box{
-    background:var(--card);
-    border:1px solid var(--border);
-    border-left:4px solid var(--danger);
-    border-radius:12px;
-    padding:16px 18px;
-    margin-bottom:20px;
-  }
-  .warning-box h2{margin-top:0;font-size:1.1rem;color:var(--danger);display:flex;gap:10px;align-items:center;}
-  .warning-box .note{
-    font-size:.85rem;color:var(--muted);
-    background:var(--card2);border-radius:10px;padding:10px 12px;margin-bottom:12px;
-  }
-
-  .prohibited-grid{display:grid;gap:2px;}
-  label.forbid{
-    display:flex;align-items:flex-start;gap:10px;
-    padding:8px;border-radius:10px;cursor:pointer;font-size:.9rem;
-  }
-  label.forbid:hover{background:var(--card2);}
-  label.forbid input{margin-top:3px;accent-color:var(--danger);width:16px;height:16px;cursor:pointer;}
-  label.forbid input:checked ~ span{color:var(--muted);text-decoration:line-through;}
-
-  .toolbar{
-    max-width:900px;margin:0 auto 30px;padding:0 20px;
-    display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
-  }
-  .toolbar button{
-    background:var(--card);border:1px solid var(--border);color:var(--text);
-    padding:10px 18px;border-radius:10px;cursor:pointer;font-size:.85rem;
-  }
-  .toolbar button.danger{border-color:var(--danger);color:var(--danger);}
-  .toolbar button:hover{filter:brightness(1.15);}
-
-  footer{
-    max-width:900px;margin:0 auto;padding:20px;
-    color:var(--muted);font-size:.78rem;text-align:center;
-    border-top:1px solid var(--border);
-  }
-  footer a{color:var(--accent2);}
-
-  @media print{
-    .progress-wrap,nav.jump,.toolbar,.add-row{display:none!important;}
-    body{background:#fff;color:#000;}
-    section.category,.info-box,.warning-box{border:1px solid #ccc;background:#fff;}
-    section.category.collapsed .items{display:grid!important;}
-    section.category h2 .arrow{display:none;}
-  }
+/* VOICE work: инструмент аналитика, плотный и точный
+   IDEA монтажная схема: колонки клемм, выбранная сущность горит, проводники ведут к связанным
+   PICTURE семь колонок сущностей с проводниками от выбранной и карточка рядом; вкладки: вложенность контуров и матрица покрытия
+   COLOUR белый фон, темно-синий текст, синяя полоса шапки #1b3e92, синий для выбранного и обязательных связей, оранжевый #e06d08 для связанного и акцентов; ночь #0c1220
+   TYPE Space Grotesk 700 + Inter
+   LAYOUT шапка: вывод слева, дата и счетчики справа; навигатор во всю ширину, карточка справа; на телефоне колонки стопкой, карточка снизу */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1220);--ink:light-dark(#15264d,#e6edf9);--mute:light-dark(#5a6479,#9ca7be);--line:light-dark(#d6dce8,#2a3551);--soft:light-dark(#f2f5fb,#151d32);--pri:light-dark(#1f55cf,#86acf6);--acc:light-dark(#e06d08,#ffa04d);--hl:light-dark(#ffe1bf,#7a3e08);--hl2:light-dark(#eaf1fd,#17254b);--band:light-dark(#1b3e92,#13285e);--onpri:light-dark(#fff,#0c1220)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(18px,2.6vw,36px) max(3vw,16px)}
+.wrap{max-width:1720px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .scope,.top .dh span,.top .ticks{color:rgba(255,255,255,.78)}
+.top .ticks span.now{color:#fff}
+.top .rg button{border-color:#fff;background:transparent;color:#fff}
+.top .rg button:hover{background:rgba(255,255,255,.12)}
+.top button:focus-visible,.top input:focus-visible{outline-color:#ffb066}
+.hg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:18px 48px;align-items:start}
+h1{font:700 clamp(28px,3.4vw,44px)/1.05 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance;max-width:20ch}
+.lead{margin:0;max-width:820px}
+.lcap{margin:0 0 4px;font-size:13px;color:rgba(255,255,255,.78)}
+.ldl{margin:0;display:grid;grid-template-columns:minmax(140px,12.5em) minmax(0,1fr);gap:0 20px}
+.ldl dt,.ldl dd{border-top:1px solid rgba(255,255,255,.35);padding:10px 0}
+.ldl dt{font:700 15px/1.3 'Space Grotesk',Inter,sans-serif}
+.ldl dd{margin:0;font-size:15px;line-height:1.45}
+.ldl dd>*{margin:6px 0 0}
+.ldl dd>:first-child{margin-top:0}
+.ldl .sm{font-size:13.5px;color:rgba(255,255,255,.82)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.chips li{border:1px solid rgba(255,255,255,.7);padding:1px 8px;font-size:13.5px;line-height:1.5;white-space:nowrap}
+.pl{padding-left:1.1em}
+.scope{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.dp{border-top:2px solid rgba(255,255,255,.85);padding-top:10px}
+.dh{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.dh b{font:700 clamp(30px,3vw,42px)/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh span{font-size:14px;color:var(--mute)}
+.rg{display:flex;align-items:center;gap:8px;margin-top:10px}
+.rg button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600}
+.rg button.tdy{padding:0 12px}
+.rw{flex:1;position:relative;padding-bottom:20px}
+input[type=range]{width:100%;accent-color:#ff9a3d;height:28px;margin:0}
+.ticks{position:absolute;left:10px;right:10px;bottom:0;height:18px;font-size:12px;color:var(--mute)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span.now{color:var(--ink);font-weight:600}
+.ticks span.hid{visibility:hidden}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.figs b{display:block;font:700 30px/1 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;line-height:1.3;display:block;margin-top:4px}
+.next{margin:12px 0 0;font-size:13px;line-height:1.45}
+.next p{margin:0}
+.next ul{margin:2px 0 0;padding-left:1.1em}
+.next li+li{margin-top:2px}
+mark.nw{background:#ffd2a6;color:#15264d;padding:0 3px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.chips li.nw{background:#ffd2a6;border-color:#ffd2a6;color:#15264d}
+.next b{white-space:nowrap}
+.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);margin:0 auto;max-width:1720px;overflow-x:auto}
+.tabs button{flex:none;border:0;background:none;padding:12px 18px;min-height:48px;cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc)}
+.tb{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 14px}
+.srch{position:relative;flex:0 1 300px}
+.srch input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.qr{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--bg);border:2px solid var(--ink);border-top:0;max-height:340px;overflow:auto}
+.qr button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;cursor:pointer;font-size:14px}
+.qr button small{display:block;color:var(--mute);font-size:12px}
+.qr button:hover,.qr button.on{background:var(--hl2)}
+.seg{display:flex}
+.seg button{min-height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-size:14px}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:0 0 12px}
+.lg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.lg svg{width:34px;height:10px;overflow:visible}
+.lg i{display:inline-block;width:22px;height:14px;border:1.5px solid var(--ink)}
+.lg i.n{background:var(--hl);border-color:var(--acc)}
+.lg i.s{background:var(--pri);border-color:var(--pri)}
+.lg i.p{border-style:dashed}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,24vw,400px);gap:24px;align-items:start}
+.nw{overflow-x:auto;padding:2px 2px 10px}
+.cols{position:relative;display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:0 26px;min-width:804px}
+.wires{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.col{position:relative;z-index:1}
+.chd{background:var(--bg);display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding:0 0 4px;margin-bottom:6px}
+.chd b{font:700 15px/1.2 'Space Grotesk',sans-serif}
+.chd span{font-size:12px;color:var(--mute)}
+.sg{display:flex;justify-content:space-between;gap:6px;width:100%;border:0;background:var(--bg);padding:8px 0 4px;cursor:pointer;text-align:left;font-size:12px;font-weight:600;color:var(--mute)}
+.sg i{flex:none;font-style:normal;white-space:nowrap;color:var(--ink)}
+.sg span{overflow-wrap:normal}
+.e{display:block;width:100%;text-align:left;margin:0 0 5px;padding:6px 8px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-size:13px;line-height:1.3;position:relative}
+.e:hover{border-color:var(--ink)}
+.e .tg{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+.e.k2 .et::after{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:50%;margin-left:6px;vertical-align:1px}
+.e.st-proj{border-style:dashed;border-color:var(--mute)}
+.e.st-unk{border-style:dashed;border-color:var(--mute);opacity:.6}
+.e.st-future{border-style:dotted;border-color:var(--ink)}
+.e.st-expired .et{text-decoration:line-through}
+.e.st-expired{opacity:.6}
+.e.st-absent{opacity:.32}
+.e.nb{background:var(--hl);border-color:var(--acc);border-style:solid}
+.e.sel{background:var(--pri);color:var(--onpri);border-color:var(--pri);border-style:solid}
+.e.sel .tg{color:var(--bg);opacity:.8}
+.e.dim{opacity:.25}
+.w{fill:none;stroke-linecap:round}
+.w-m{stroke:var(--pri);stroke-width:2}
+.w-c{stroke:var(--pri);stroke-width:1.6;stroke-dasharray:7 5}
+.w-p{stroke:var(--acc);stroke-width:1.8;stroke-dasharray:1.5 4.5}
+.w-y{stroke:var(--mute);stroke-width:1.2;stroke-dasharray:1 4}
+.w-v{stroke:var(--mute);stroke-width:1.4;stroke-dasharray:6 4}
+.w-i{stroke:var(--mute);stroke-width:1.2;opacity:.75}
+.ws-future{opacity:.55}
+.ws-expired{opacity:.3}
+.w.fd{opacity:.15}
+.w.hot{stroke:var(--acc);stroke-width:4;opacity:1}
+.card{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;border-left:3px solid var(--pri);padding:2px 2px 16px 18px;font-size:14.5px}
+.cbar{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:var(--bg);padding:4px 0 6px;z-index:2}
+.cbar button{min-height:36px;padding:0 10px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-size:13px}
+.cbar button:disabled{opacity:.35;cursor:default}
+.ck{font-size:12.5px;color:var(--mute);flex:1}
+.card h2{font:700 24px/1.12 'Space Grotesk',sans-serif;letter-spacing:-.01em;margin:6px 0 8px;text-wrap:balance}
+.card h3{font:700 15px/1.2 'Space Grotesk',sans-serif;margin:18px 0 6px;border-bottom:1.5px solid var(--ink);padding-bottom:4px}
+.card h4{font-size:12.5px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+.card p{margin:0 0 8px}
+.full{color:var(--mute);font-size:13.5px}
+.bds{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.bd{padding:1px 8px;border:1.5px solid var(--ink);white-space:nowrap;font-weight:600}
+.bd.b-act{background:var(--ink);color:var(--bg)}
+.bd.b-proj{border-style:dashed}
+.bd.b-future{border-style:dotted}
+.bd.b-expired{text-decoration:line-through;opacity:.7}
+.bd.b-absent{opacity:.5}
+.gap{background:var(--soft);padding:6px 10px;font-size:13.5px}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 0;cursor:pointer}
+.lr:hover .lt{text-decoration:underline}
+.lr em{font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}
+.lr.s-m em{color:var(--ink);font-weight:600}
+.lr small{grid-column:1/-1;color:var(--mute);font-size:12.5px;line-height:1.35}
+.lr.ls-expired .lt{text-decoration:line-through}
+.lr.ls-future,.lr.ls-expired{opacity:.65}
+.src{margin:0;padding-left:1.1em;font-size:13px}
+.src li{margin-bottom:3px}
+a{color:var(--pri);text-decoration-color:var(--acc);text-underline-offset:3px;overflow-wrap:anywhere}
+.fig{position:relative;height:clamp(380px,44vw,560px);min-width:640px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.fig text{font:600 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;pointer-events:none}
+:root{--u4:light-dark(#1d3f94,#a3bff7);--u5:light-dark(#6a92dc,#3d60aa);--u6:light-dark(#d8e5fa,#1d2d50);--u4t:light-dark(#fff,#0c1220)}
+.fig text.uv{stroke:none;font:700 15px 'Space Grotesk',Inter,sans-serif}
+.fig text.uv4{fill:var(--u4t)}
+.eut{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}
+.udlg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;align-items:center}
+.udlg i{display:inline-block;width:26px;height:16px;border:1px solid var(--line);vertical-align:-3px;margin-right:6px}
+.udlg i.h{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 45%,transparent) 0 2px,transparent 2px 6px),var(--u6)}
+.udlg i.g{background:var(--soft);border-style:dashed}
+.udb{background:var(--soft);padding:8px 12px;margin:0 0 6px}
+.udb>b{font:700 18px/1.2 'Space Grotesk',sans-serif;display:block}
+.udb ul{margin:6px 0 0;padding-left:1.1em;font-size:13.5px}
+.udr h4{font-size:12.5px;color:var(--mute);font-weight:600;margin:12px 0 2px}
+.rp .ui ul{list-style:disc;padding-left:1.05em;margin:3px 0 0}
+.ui{border-bottom:1px solid var(--line);padding:6px 0;font-size:13.5px}
+.ui>b{font-weight:600}
+.ui>span{color:var(--mute);font-size:12px;margin-left:6px;white-space:nowrap}
+.ui ul{margin:3px 0 0;padding-left:1.05em;font-size:13px;line-height:1.4}
+.ui li em{font-style:normal;font-size:11.5px;color:var(--mute);margin-left:5px;white-space:nowrap}
+.ui li.nu{font-weight:600}
+.ui li.nu em{color:var(--acc)}
+.ui li.ex{text-decoration:line-through;opacity:.6}
+.ui li.ft{opacity:.65}
+.ui li em{display:inline-block}
+.ui .na{color:var(--mute);font-size:13px;margin:2px 0 0}
+.uc{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:2px 8px;margin-top:3px;font-size:13px;line-height:1.4}
+.uc i{font-style:normal;font-weight:700;white-space:nowrap}
+.uc .sm{color:var(--mute)}
+details.udd{margin-top:8px}
+details.udd summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+details.udd summary::before{content:"▸";margin-right:6px;color:var(--acc)}
+details.udd[open] summary::before{content:"▾"}
+.scroll{overflow-x:auto}
+.inds{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.inds button,.rgbtn{min-height:40px;padding:0 12px;border:1.5px solid var(--ink);background:var(--bg);cursor:pointer;font-size:13.5px}
+.inds button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
+.rp ul{list-style:none;margin:0 0 6px;padding:0}
+.rp li button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 0;cursor:pointer;font-size:14px}
+.rp li button small{display:block;color:var(--mute);font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;vertical-align:middle}
+thead th{vertical-align:bottom;text-align:left;border-bottom:2px solid var(--ink);font-weight:600;font-size:12.5px;min-width:96px}
+thead th button,tbody th button{border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:600;font-size:inherit}
+thead th button:hover,tbody th button:hover{text-decoration:underline}
+tbody th{text-align:left;font-weight:500;min-width:200px}
+tr.gr th,tr.gr td{font:700 14px 'Space Grotesk',sans-serif;padding-top:14px;border-bottom:1.5px solid var(--ink)}
+td.cl{text-align:center;padding:2px}
+.cell{width:40px;height:36px;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.cell:hover,.cell.on{background:var(--hl)}
+.mk{display:inline-block;width:16px;height:16px;border-radius:50%}
+.mk.k-y{background:var(--pri)}
+.mk.k-p{border:2px dashed var(--pri)}
+.mk.k-c{background:linear-gradient(90deg,var(--pri) 50%,transparent 50%);border:2px solid var(--pri)}
+.mk.k-e{border:2px solid var(--mute);width:12px;height:12px}
+td.none{background:repeating-linear-gradient(135deg,var(--soft) 0 6px,transparent 6px 12px)}
+.mxi{margin-top:12px;border-left:3px solid var(--ink);padding:6px 14px;min-height:56px}
+.mxi p{margin:0 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0;max-width:110ch}
+.ctor{border:0;padding:0;margin:0 0 10px;min-width:0}
+.ctor legend{font-size:13px;font-weight:600;color:var(--mute);padding:0;margin:0 0 2px}
+.crw{display:flex;flex-wrap:wrap;gap:0 26px}
+.cr{display:flex;flex-wrap:wrap;gap:0 14px}
+.cr label{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-size:14px;cursor:pointer;white-space:nowrap}
+.cr input{width:18px;height:18px;margin:0;accent-color:var(--pri)}
+.eusum{margin:8px 0 0;font-size:14px}
+.eusum button{border:0;background:none;padding:0;min-height:32px;cursor:pointer;font-size:14px;color:var(--pri);text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px}
+.fig svg.sm text{font-size:11px;stroke-width:3px}
+.fig svg.sm text.uv{font-size:12px}
+#mx thead th:first-child,#mx tbody th{position:sticky;left:0;background:var(--bg);z-index:1}
+[hidden]{display:none!important}
+@media(max-width:1399px){
+.hg{grid-template-columns:minmax(0,1fr)}
+.lay{grid-template-columns:minmax(0,1fr)}
+.card{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:52vh;z-index:40;background:var(--bg);border-left:0;border-top:3px solid var(--ink);padding:0 max(3vw,16px) 16px}
+.card.min{max-height:none;overflow:hidden}
+.card.min>:not(.cbar):not(h2){display:none}
+.card.min h2{font-size:17px;margin:0 0 8px}
+body.navon{padding-bottom:110px}
+body.navon.sheet{padding-bottom:54vh}
+body:not(.navvis) .card{display:none}
+.two{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1400px){.onlys{display:none}}
+@media(max-width:700px){
+.ldl{grid-template-columns:minmax(0,1fr)}
+.ldl dd{border-top:0;padding-top:0}
+.cols{grid-template-columns:minmax(0,1fr);min-width:0;gap:12px}
+.wires{display:none}
+.figs b{font-size:24px}
+.tb{gap:8px}
+.srch{flex:1 1 100%}
+.fig{min-width:0;height:clamp(300px,95vw,440px)}
+}
+@media(prefers-reduced-motion:no-preference){.e{transition:background .15s,opacity .15s}}
 </style>
 </head>
-<body>
-
-<header>
-  <h1>🚐 Чек-лист: поездка на фестиваль на машине</h1>
-  <p class="subtitle">Отмечайте пункты по мере сборов — прогресс сохраняется в этом браузере автоматически</p>
-  <div class="trip-info">
-    <input type="text" id="fest-name" placeholder="Название фестиваля">
-    <input type="text" id="fest-dates" placeholder="Даты поездки">
-    <input type="text" id="fest-place" placeholder="Место проведения">
-    <input type="text" id="fest-people" placeholder="Количество человек в машине">
-  </div>
+<body class="navon">
+<header class="band top">
+<div class="wrap hg">
+<div>
+<h1>Доверенная электроника: карта регулирования</h1>
+<div class="lead" id="lead"></div>
+<p class="scope">Вывод пересчитывается по дате среза; новое по сравнению с предыдущей датой выделено оранжевым. Государственное регулирование РФ, гражданский сектор; гостайна и ГОЗ вне рамок. Данные собраны на 02.12.2026.<span id="stale"></span></p>
+</div>
+<div class="dp" aria-label="Дата среза">
+<div class="dh"><b id="dbig"></b><span id="dcap"></span></div>
+<div class="rg">
+<button id="dprev" aria-label="Предыдущая дата">←</button>
+<div class="rw"><input type="range" id="drange" min="0" step="1" aria-label="Дата среза"><div class="ticks" id="ticks"></div></div>
+<button id="dnext" aria-label="Следующая дата">→</button>
+<button id="dtoday" class="tdy">К дате сбора</button>
+</div>
+<div class="figs">
+<div><b id="n1"></b><span>актов и стандартов в силе</span></div>
+<div><b id="n2"></b><span id="n2l">проектов в работе</span></div>
+<div><b id="n3"></b><span>отраслевых областей с обязательным СКЗИ в изделии</span></div>
+</div>
+<div class="next" id="next"></div>
+</div>
+</div>
 </header>
 
-<div class="progress-wrap">
-  <div class="progress-inner">
-    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
-    <div class="progress-text"><span id="progressLabel">Собрано: 0 из 0</span><span id="progressPct">0%</span></div>
-  </div>
+<div class="band" style="padding-top:8px;padding-bottom:0">
+<div class="tabs" role="tablist">
+<button role="tab" id="t-nav" aria-selected="true" aria-controls="v-nav">Навигатор связей</button>
+<button role="tab" id="t-eu" aria-selected="false" aria-controls="v-eu">Вложенность контуров</button>
+<button role="tab" id="t-mx" aria-selected="false" aria-controls="v-mx">Матрица покрытия</button>
 </div>
-
-<nav class="jump">
-  <a href="#docs">📄 Документы</a>
-  <a href="#sleep">⛺ Сон</a>
-  <a href="#clothes">🧥 Одежда</a>
-  <a href="#hygiene">🩹 Гигиена</a>
-  <a href="#kitchen">🍳 Кухня</a>
-  <a href="#comfort">🎈 Мелочи</a>
-  <a href="#parking">🅿️ Стоянка</a>
-  <a href="#forbidden">🚫 Запрещено</a>
-</nav>
+</div>
 
 <main>
+<section class="band" id="v-nav" role="tabpanel" aria-labelledby="t-nav">
+<div class="wrap">
+<div class="tb">
+<div class="srch"><input id="q" type="search" placeholder="Найти: ПП 1912, токен, ГИС…" autocomplete="off" aria-label="Поиск сущности"><div class="qr" id="qr" hidden></div></div>
+<div class="seg" role="group" aria-label="Режим показа"><button id="m-focus" aria-pressed="true">Только связанные</button><button id="m-all" aria-pressed="false">Все сущности</button></div>
+<div class="seg" role="group" aria-label="Статус документов"><button data-fs="all" aria-pressed="true">Все</button><button data-fs="act" aria-pressed="false">В силе</button><button data-fs="proj" aria-pressed="false">Проекты</button></div>
+<label class="chk"><input type="checkbox" id="fkd">Только связанное с КД</label>
+</div>
+<div class="lg">
+<span><i class="s"></i>выбрано</span><span><i class="n"></i>связано</span><span><i class="p"></i>проект</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-m" d="M0 5H34"/></svg>обязательно</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-c" d="M0 5H34"/></svg>условно (если изделие в контуре)</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-p" d="M0 5H34"/></svg>в проекте</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-v" d="M0 5H34"/></svg>добровольно</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-y" d="M0 5H34"/></svg>возможно</span>
+<span><svg viewBox="0 0 34 10"><path class="w w-i" d="M0 5H34"/></svg>структурная связь</span>
+<span>● прямо про КД или СКЗИ</span>
+</div>
+<div class="lay">
+<div class="nw"><div class="cols" id="cols"></div></div>
+<aside class="card" id="card" aria-live="polite"></aside>
+</div>
+<p class="note">Нажмите на сущность: проводники покажут ее связи на выбранную дату, справа откроется карточка. Заголовки подгрупп сворачивают и разворачивают списки. Проекты показаны со статусом на 02.12.2026; для будущих дат учтены только уже принятые акты. Проект без известной даты публикации на прошлых датах помечен «дата не установлена» и в счетчик проектов не входит.</p>
+</div>
+</section>
 
-  <section class="category" id="docs">
-    <h2 onclick="toggle(this)"><span class="emoji">📄</span> Документы и финансы <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="doc-1"><span class="txt">Паспорт / удостоверение личности</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-2"><span class="txt">Билеты на фестиваль (электронные + распечатанная копия)</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-3"><span class="txt">Водительское удостоверение</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-4"><span class="txt">СТС и полис ОСАГО на автомобиль</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-5"><span class="txt">Доверенность на авто (если едете не на своей машине)</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-6"><span class="txt">Бронирование парковки / автокемпинга (ваучер или письмо-подтверждение)</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-7"><span class="txt">Наличные деньги разными купюрами</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-8"><span class="txt">Банковские карты (минимум две, от разных банков)</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-9"><span class="txt">Небольшой резерв денег «на всякий случай», отдельно от основного кошелька</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-10"><span class="txt">Фото/скан всех документов в телефоне и облаке</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-11"><span class="txt">Список экстренных контактов (родные, страховая, эвакуатор)</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-12"><span class="txt">Power bank + зарядки/кабели для телефона и навигатора</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-13"><span class="txt">Распечатанная схема фестиваля и кемпинга</span></label>
-      <label class="item"><input type="checkbox" data-id="doc-14"><span class="txt">Проверка ОСАГО/техосмотра на актуальность дат</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'docs','doc')">+</button></div>
-    </div>
-  </section>
+<section class="band" id="v-eu" role="tabpanel" aria-labelledby="t-eu" hidden>
+<div class="wrap two">
+<div>
+<div class="eut"><div class="seg" role="group" aria-label="Слой схемы"><button data-l="zones" aria-pressed="false">Контуры</button><button data-l="ud" aria-pressed="true">Уровни доверия СЗИ</button></div><div class="udlg" id="udlg"><span><i style="background:var(--u4)"></i>4 УД</span><span><i style="background:var(--u5)"></i>5 УД</span><span><i style="background:var(--u6)"></i>6 УД</span><span><i class="h"></i>диапазон: строже при более высоком классе системы</span><span><i class="g"></i>1-3 УД: гостайна, вне рамок</span></div></div>
+<fieldset class="ctor" id="ctor"><legend>Область: выберите статус в КИИ и системы или нажмите на схему</legend><div class="crw"><div class="cr"><label><input type="radio" name="kb" value="out">Вне КИИ</label><label><input type="radio" name="kb" value="z-kii0">КИИ без категории</label><label><input type="radio" name="kb" value="z-zo3">ЗОКИИ 3</label><label><input type="radio" name="kb" value="z-zo2">ЗОКИИ 2</label><label><input type="radio" name="kb" value="z-zo1">ЗОКИИ 1</label></div><div class="cr"><label><input type="checkbox" value="z-gis">ГИС</label><label><input type="checkbox" value="z-ispdn">ИСПДн</label><label><input type="checkbox" value="z-asutp">АСУ ТП</label></div></div></fieldset>
+<div class="scroll"><div class="fig" id="eufig"><svg id="eusvg" role="img" aria-label="Вложенность контуров: КИИ, значимые объекты трех категорий, ГИС, ИСПДн, АСУ ТП"></svg></div></div>
+<p class="eusum" id="eusum"></p>
+<p class="note" id="udnote">Слой показывает минимальный уровень доверия сертифицированных СЗИ в каждой зоне: где контуры пересекаются, действует самый строгий из их уровней. У ГИС, ИСПДн и АСУ ТП уровень зависит от класса системы, поэтому их зоны заштрихованы и подписаны диапазоном. Уровни доверия платформы (6-1) из проекта «ДСИ. Требования к АПП» с категориями КИИ не связаны и на слой не наложены.</p>
+<p class="note">ГИС, ИСПДн и АСУ ТП могут быть вне КИИ, объектом КИИ без категории или значимым объектом любой категории, поэтому их полосы проходят через все зоны. Нажмите в любую точку схемы: справа появятся требования всех контуров, которые в ней пересекаются. Отраслевые требования к изделию действуют независимо от КИИ:</p>
+<div class="inds" id="inds"></div>
+</div>
+<aside class="rp" id="rp" aria-live="polite"></aside>
+</div>
+</section>
 
-  <section class="category" id="sleep">
-    <h2 onclick="toggle(this)"><span class="emoji">⛺</span> Снаряжение для сна <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="sl-1"><span class="txt">Палатка (проверена дома: все дуги, колышки и растяжки на месте)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-2"><span class="txt">Молоток или кувалдочка для колышков</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-3"><span class="txt">Ремкомплект палатки (скотч-заплатки, запасные колышки, шнур)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-4"><span class="txt">Спальный мешок (с температурным режимом под ночи в этом регионе)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-5"><span class="txt">Туристический коврик или самонадувающийся матрас</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-6"><span class="txt">Насос для матраса (ручной или от прикуривателя)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-7"><span class="txt">Подушка (надувная или обычная)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-8"><span class="txt">Плед / дополнительное одеяло на холодные ночи</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-9"><span class="txt">Тент-навес (тарп) от дождя и солнца над лагерем</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-10"><span class="txt">Стойки/палки и паракорд для растяжки тента</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-11"><span class="txt">Коврик-подстилка под дно палатки (защита от влаги и камней)</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-12"><span class="txt">Налобный фонарь + фонарь-лампа для палатки</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-13"><span class="txt">Запасные батарейки / powerbank для фонарей</span></label>
-      <label class="item"><input type="checkbox" data-id="sl-14"><span class="txt">Беруши и маска для сна (шум лагеря и раннее солнце)</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'sleep','sl')">+</button></div>
-    </div>
-  </section>
-
-  <section class="category" id="clothes">
-    <h2 onclick="toggle(this)"><span class="emoji">🧥</span> Одежда (на любую погоду) <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="cl-1"><span class="txt">Непромокаемый дождевик или мембранная куртка</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-2"><span class="txt">Теплая флисовая кофта / худи</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-3"><span class="txt">Термобелье на холодные ночи</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-4"><span class="txt">Футболки и майки (по числу дней + запас)</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-5"><span class="txt">Шорты / легкие штаны на жаркую погоду</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-6"><span class="txt">Плотные треккинговые штаны на холод и грязь</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-7"><span class="txt">Теплая шапка</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-8"><span class="txt">Кепка / панама от солнца</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-9"><span class="txt">Перчатки на прохладные вечера</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-10"><span class="txt">Носки: несколько хлопковых пар + пара теплых</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-11"><span class="txt">Удобные разношенные кроссовки для ходьбы</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-12"><span class="txt">Резиновые сапоги или непромокаемая обувь (грязь на кемпинге)</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-13"><span class="txt">Тапки/сланцы для лагеря и душа</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-14"><span class="txt">Купальник/плавки, если рядом водоем</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-15"><span class="txt">Солнцезащитные очки</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-16"><span class="txt">Бафф / шарф</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-17"><span class="txt">Запасной полный комплект одежды на случай, если промокнете</span></label>
-      <label class="item"><input type="checkbox" data-id="cl-18"><span class="txt">Пакеты для мокрой/грязной одежды</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'clothes','cl')">+</button></div>
-    </div>
-  </section>
-
-  <section class="category" id="hygiene">
-    <h2 onclick="toggle(this)"><span class="emoji">🩹</span> Гигиена и аптечка <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="hy-1"><span class="txt">Зубная щетка и паста</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-2"><span class="txt">Влажные салфетки (большая упаковка)</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-3"><span class="txt">Сухой шампунь</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-4"><span class="txt">Туалетная бумага в непромокаемой упаковке</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-5"><span class="txt">Быстросохнущее полотенце</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-6"><span class="txt">Мыло / гель для душа (желательно биоразлагаемый)</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-7"><span class="txt">Дезодорант</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-8"><span class="txt">Солнцезащитный крем SPF 30+</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-9"><span class="txt">Репеллент от комаров и клещей</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-10"><span class="txt">Личные гигиенические принадлежности</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-11"><span class="txt">Аптечка: бинт, пластыри (в т.ч. от мозолей), антисептик</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-12"><span class="txt">Обезболивающее и жаропонижающее</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-13"><span class="txt">Средство от расстройства желудка / сорбент</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-14"><span class="txt">Антигистаминное (аллергия, укусы насекомых)</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-15"><span class="txt">Личные лекарства по рецепту (с запасом)</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-16"><span class="txt">Пластырь-набор от мозолей, эластичный бинт</span></label>
-      <label class="item"><input type="checkbox" data-id="hy-17"><span class="txt">Беруши для сна и защиты слуха у сцены</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'hygiene','hy')">+</button></div>
-    </div>
-  </section>
-
-  <section class="category" id="kitchen">
-    <h2 onclick="toggle(this)"><span class="emoji">🍳</span> Кухонный блок для машины <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="kt-1"><span class="txt">Портативная газовая плита + запасные баллоны</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-2"><span class="txt">Зажигалка/спички в непромокаемой упаковке (несколько штук)</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-3"><span class="txt">Кастрюля/казан и сковорода</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-4"><span class="txt">Многоразовая посуда: тарелки, кружки, приборы по числу людей</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-5"><span class="txt">Кухонный нож и разделочная доска</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-6"><span class="txt">Консервный нож / штопор</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-7"><span class="txt">Губка, средство для мытья посуды, полотенце для рук</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-8"><span class="txt">Мусорные пакеты (плотные, с запасом)</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-9"><span class="txt">Питьевая вода из расчета 3–4 л на человека в день</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-10"><span class="txt">Канистры/бутыли для технической воды (мытье, умывание)</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-11"><span class="txt">Автохолодильник или термосумка со льдом/аккумуляторами холода</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-12"><span class="txt">Складной стол и стулья</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-13"><span class="txt">Клеенка на стол</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-14"><span class="txt">Термос для горячих напитков</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-15"><span class="txt">Чай, кофе, соль, специи в отдельном пакете</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-16"><span class="txt">Продукты долгого хранения: крупы, консервы, сухари, снеки</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-17"><span class="txt">Zip-lock пакеты и контейнеры для остатков еды</span></label>
-      <label class="item"><input type="checkbox" data-id="kt-18"><span class="txt">Инвертор или адаптер для розетки от прикуривателя</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'kitchen','kt')">+</button></div>
-    </div>
-  </section>
-
-  <section class="category" id="comfort">
-    <h2 onclick="toggle(this)"><span class="emoji">🎈</span> Комфортные мелочи <span class="count"></span><span class="arrow">▾</span></h2>
-    <div class="items">
-      <label class="item"><input type="checkbox" data-id="cf-1"><span class="txt">Складные кресла для отдыха у машины</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-2"><span class="txt">Гамак</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-3"><span class="txt">Портативная колонка</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-4"><span class="txt">Гирлянда на солнечных батареях / светодиодная лента для лагеря</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-5"><span class="txt">Настольные игры / карты</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-6"><span class="txt">Книга или заранее скачанные подкасты/музыка</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-7"><span class="txt">Power bank повышенной емкости для всей компании</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-8"><span class="txt">Складной шатер/тент для тени у машины</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-9"><span class="txt">Наушники</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-10"><span class="txt">Веревка для сушки вещей и прищепки</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-11"><span class="txt">Скотч и стяжки-хомуты (универсально выручают)</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-12"><span class="txt">Небольшая лопата и трос — вытащить машину, если увязла</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-13"><span class="txt">Фотоаппарат / экшн-камера</span></label>
-      <label class="item"><input type="checkbox" data-id="cf-14"><span class="txt">Дождевой чехол или пленка на рюкзак</span></label>
-      <div class="add-row"><input type="text" placeholder="Добавить свой пункт..." class="add-input"><button onclick="addItem(this,'comfort','cf')">+</button></div>
-    </div>
-  </section>
-
-  <div class="info-box" id="parking">
-    <h2>🅿️ Как выбрать место для стоянки машины и лагеря</h2>
-    <p>Так как вы едете на автомобиле, площадка играет двойную роль — и парковка, и база для палатки. Несколько практических правил:</p>
-    <h3>Расположение и рельеф</h3>
-    <ul>
-      <li>Выбирайте ровный и сухой участок на небольшой возвышенности — низины заливает при любом дожде, а возвышенность обычно продувается и меньше страдает от комаров (<a href="https://www.sportmaster.ru/media/articles/40769276/" target="_blank" rel="noopener">Sportmaster</a>).</li>
-      <li>Перед установкой палатки уберите камни, ветки и шишки — они будут мешать спать и могут повредить дно палатки (<a href="https://www.sportmaster.ru/media/articles/40769276/" target="_blank" rel="noopener">Sportmaster</a>).</li>
-      <li>Не паркуйтесь прямо под деревьями: падающие ветки, смола и птичий помет — обычная история для многодневного лагеря.</li>
-      <li>Если грунт грунтовый, оцените риск размокания при дожде — в этом поможет ранее собранная лопата и трос на случай, если машина увязнет.</li>
-    </ul>
-    <h3>Логистика на территории</h3>
-    <ul>
-      <li>Приезжайте заранее, до пиковой волны машин — так останется выбор между ближними к выходу и более тихими местами.</li>
-      <li>Заранее уточните зонирование кемпинга у организаторов: обычно есть зона для авто-кемпинга, тихая зона и семейная зона — выбирайте по своим приоритетам (шум ночью или удобство).</li>
-      <li>Оцените расстояние до сцены, туалетов и точек с водой — золотая середина обычно на 5–10 минут ходьбы от основных объектов, подальше от прямого шума колонок и генераторов.</li>
-      <li>Парковать машину лучше «носом наружу», в сторону будущего выезда — вечером в темноте и в толпе гораздо проще уехать, не маневрируя между соседями.</li>
-      <li>Запомните или сфотографируйте ориентиры рядом со стоянкой (номер сектора, приметное дерево, флаг) — ночью лагеря выглядят одинаково.</li>
-      <li>Держитесь подальше от мусорных контейнеров и работающих генераторов — это источники шума и запаха на всю ночь.</li>
-    </ul>
-  </div>
-
-  <div class="warning-box" id="forbidden">
-    <h2>🚫 Что обычно запрещено проносить на фестиваль</h2>
-    <div class="note">Точный список правил всегда индивидуален для конкретного фестиваля — обязательно сверьтесь с официальным регламентом вашего события. Ниже — типичный набор ограничений для музыкальных фестивалей с кемпингом.</div>
-    <div class="prohibited-grid">
-      <label class="forbid"><input type="checkbox"><span>Стеклянная тара любого вида</span></label>
-      <label class="forbid"><input type="checkbox"><span>Оружие, ножи с длинным лезвием, кастеты, ракетницы</span></label>
-      <label class="forbid"><input type="checkbox"><span>Пиротехника, фейерверки, дымовые шашки</span></label>
-      <label class="forbid"><input type="checkbox"><span>Наркотические и психотропные вещества</span></label>
-      <label class="forbid"><input type="checkbox"><span>Алкоголь свыше разрешенной нормы (или полностью, если ввоз запрещен правилами конкретного фестиваля)</span></label>
-      <label class="forbid"><input type="checkbox"><span>Открытый огонь, костры и мангалы вне отведенных зон</span></label>
-      <label class="forbid"><input type="checkbox"><span>Примусы, керосинки и грелки на жидком топливе (проверьте, разрешены ли газовые баллоны на конкретном фестивале)</span></label>
-      <label class="forbid"><input type="checkbox"><span>Дроны без согласования с организаторами</span></label>
-      <label class="forbid"><input type="checkbox"><span>Лазерные указки, мегафоны, сигнальные гудки, рации</span></label>
-      <label class="forbid"><input type="checkbox"><span>Профессиональная фото/видеотехника (сменная оптика, штативы) без аккредитации</span></label>
-      <label class="forbid"><input type="checkbox"><span>Скоропортящиеся продукты: вареные колбасы, мягкие сыры, консервы в жестяных банках, мягкие фрукты и овощи</span></label>
-      <label class="forbid"><input type="checkbox"><span>Колюще-режущие бытовые предметы (штопоры, ножницы, щипчики для бровей)</span></label>
-      <label class="forbid"><input type="checkbox"><span>Животные, если это прямо не разрешено правилами фестиваля</span></label>
-      <label class="forbid"><input type="checkbox"><span>Слишком большие сумки/рюкзаки сверх установленного лимита объема</span></label>
-      <label class="forbid"><input type="checkbox"><span>Атрибутика с металлическими шипами/цепями, самодельные украшения с острыми элементами</span></label>
-    </div>
-    <p style="font-size:.82rem;color:var(--muted);margin-top:10px;">
-      Источники: практика немецкого фестиваля Summer Breeze (<a href="https://www.summer-breeze.de/de/festival-abc/verbote-verbotene-abgenommene-gegenstaende-utensilien-204428/" target="_blank" rel="noopener">Summer Breeze</a>) и правила фестиваля «Нашествие» (<a href="https://vlg.aif.ru/society/details/vyzhit_lyuboy_cenoy_sem_glavnyh_pravil_dlya_posetitelya_nashestviya" target="_blank" rel="noopener">АиФ</a>) — приведены как типовой ориентир, финальный список смотрите в правилах вашего фестиваля.
-    </p>
-  </div>
-
+<section class="band" id="v-mx" role="tabpanel" aria-labelledby="t-mx" hidden>
+<div class="wrap">
+<div class="lg">
+<span><span class="mk k-y"></span>закрывает требование по тексту документа</span>
+<span><span class="mk k-p"></span>допускается проектом</span>
+<span><span class="mk k-c"></span>в составе изделия или объект требования</span>
+<span><span class="mk k-e"></span>оценка составителя по функциям</span>
+</div>
+<p class="note" style="margin:0 0 10px">Оценки составителя есть только в матрице: в навигаторе такие связи не показаны.</p>
+<div class="scroll"><table id="mx"></table></div>
+<div class="mxi" id="mxi" aria-live="polite"></div>
+</div>
+</section>
 </main>
 
-<div class="toolbar">
-  <button onclick="expandAll()">Развернуть все</button>
-  <button onclick="collapseAll()">Свернуть все</button>
-  <button onclick="window.print()">🖨️ Распечатать</button>
-  <button class="danger" onclick="resetAll()">Сбросить все галочки</button>
-</div>
-
-<footer>
-  Чек-лист сохраняет прогресс локально в этом браузере (localStorage). Откройте файл в том же браузере, чтобы продолжить с того же места.
-</footer>
-
+<script src="data.js"></script>
 <script>
-const STORAGE_KEY = 'festival-checklist-v1';
-const INFO_KEY = 'festival-checklist-info-v1';
+{
+const {E,L,MC,MX,DATES,TODAY,UDT}=window.KD_DATA;
+const xState=(it,lv)=>{const f=it['f'+lv];if(it.ex&&st.D>=it.ex)return {c:'ex',t:'исключено '+fmt(it.ex)+(f&&f>it.ex?', так и не вступило':'')};if(f&&st.D<f)return {c:'ft',t:'вступит '+fmt(f)};return null};
+const udParts=(it,N)=>{const out=[];for(const lv of [6,5,4]){if(lv<N)break;const v=it['l'+lv];if(typeof v==='string'&&v!=='=')out.push({lv,t:v});const x=it['x'+lv];if(x)out.push({lv,t:x,xs:xState(it,lv)})}return out};
+const udList=N=>{let h='',g='';for(const it of UDT){if(it.g!==g){g=it.g;h+=`<h4>${esc(g)}</h4>`}const parts=udParts(it,N);h+=`<div class="ui"><b>${esc(it.n)}</b><span>${esc(it.p)}</span>`+(parts.length?'<ul>'+parts.map(o=>{const nw=o.lv===N&&N<6;const cl=o.xs?o.xs.c:nw?'nu':'';const tg=o.xs?o.xs.t:nw?'новое на '+N+' УД':'с '+o.lv+' УД';return `<li class="${cl}">${esc(o.t)}<em>${esc(tg)}</em></li>`}).join('')+'</ul>':'<p class="na">не требуется</p>')+'</div>'}return `<div class="udr">${h}</div>`};
+const udCompare=()=>{let h='',g='';for(const it of UDT){if(it.g!==g){g=it.g;h+=`<h4>${esc(g)}</h4>`}h+=`<div class="ui"><b>${esc(it.n)}</b><span>${esc(it.p)}</span><div class="uc">`+[6,5,4].map(lv=>{const v=it['l'+lv];const x=it['x'+lv];const xs=x?xState(it,lv):null;const main=v===null?'<span class="sm">не требуется</span>':v==='='?`<span class="sm">как на ${lv+1} УД</span>`:(lv<6?'добавляется: ':'')+esc(v);return `<i>${lv} УД</i><span>${main}${x?`<br><span class="${xs?'sm':''}" style="${xs&&xs.c==='ex'?'text-decoration:line-through':''}">${esc(x)}</span>${xs?` <span class="sm">(${esc(xs.t)})</span>`:''}`:''}</span>`}).join('')+'</div></div>'}return `<div class="udr">${h}</div>`};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byId=Object.fromEntries(E.map(e=>[e.id,e]));
+const G=[['doc','Документы'],['zone','Контуры'],['con','Понятия'],['impl','Реализации КД'],['hw','Аппаратура']];
+const GN=Object.fromEntries(G);
+const SGS={};E.forEach(e=>{const a=SGS[e.g]||(SGS[e.g]=[]);if(!a.includes(e.sg))a.push(e.sg)});
+const REL={app:['Применяется к','Регулируется'],req:['Требует','Требуется по'],spec:['Задает требования к','Требования задает'],need:['Требуется в','Здесь требуется'],def:['Вводит понятие','Введено в'],impl:['Реализует','Реализуется в'],has:['Содержит','Входит в состав'],op:['Работает в','Аппаратура в контуре'],conf:['Подтверждается через','Подтверждает'],in:['Входит в','Включает'],base:['Опирается на','Основа для'],chg:['Изменяет или заменяет','Изменен или заменен'],ref:['Опирается на','На него опирается'],iss:['Выпускает','Издатель'],adm:['Ведет','Кто ведет']};
+const SN={m:'обязательно',c:'условно',p:'проект',y:'возможно',v:'добровольно',i:''};
+const ADJ={};L.forEach((l,i)=>{(ADJ[l.a]||(ADJ[l.a]=[])).push(i);(ADJ[l.b]||(ADJ[l.b]=[])).push(i)});
+const fmt=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+const st={D:TODAY,sel:'c-kd',all:false,open:new Set(),fs:'all',fkd:false,hist:[],tab:'nav',region:null,cell:['r-tok','c4']};
 
-function loadState(){
-  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }catch(e){ return {}; }
+const es=e=>{
+const D=st.D;
+if(e.st==='proj'){if(e.pub)return D<e.pub?'absent':'proj';return e.g==='doc'&&D<TODAY?'unk':'proj'}
+if(e.g!=='doc')return 'none';
+if(e.ad&&D<e.ad)return 'absent';
+if(e.fr&&D<e.fr)return 'future';
+if(e.to&&D>=e.to)return 'expired';
+return 'act';
+};
+const ls=l=>{
+const A=es(byId[l.a]),B=es(byId[l.b]);
+if(A==='absent'||B==='absent')return 'absent';
+if(l.s==='p'||A==='unk'||B==='unk')return 'proj';
+if(A==='expired'||B==='expired')return 'expired';
+if(A==='future'||B==='future')return 'future';
+if(l.fr&&st.D<l.fr)return 'future';
+if(l.to&&st.D>=l.to)return 'expired';
+return 'act';
+};
+const note=l=>{
+if(!l.ph)return l.n;
+let cur=null;for(const [d,t] of l.ph)if(st.D>=d)cur=t;
+return cur?cur:l.ph[0][1]+' (с '+fmt(l.ph[0][0])+')';
+};
+const lsText=(l,s)=>s==='future'?'вступит '+fmt(l.fr||byId[l.a].fr||byId[l.b].fr):s==='expired'?'утратило силу'+(l.to?' '+fmt(l.to):''):'';
+const stLabel=e=>{
+const s=es(e);
+if(e.g==='doc'){
+if(s==='act')return ['act','Действует'];
+if(s==='future')return ['future',(e.ad&&st.D>=e.ad?'Принят, вступает в силу ':'Вступает в силу ')+fmt(e.fr)];
+if(s==='expired')return ['expired','Утратил силу '+fmt(e.to)];
+if(s==='absent')return ['absent',e.st==='proj'?'Еще не опубликован':'Еще не принят'];
+if(s==='unk')return ['proj','Проект; дата появления не установлена'];
+return ['proj','Проект'];
 }
-function saveState(state){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+if(e.st==='proj')return ['proj',s==='absent'?'Еще не опубликовано':'Из проекта'];
+return null;
+};
+const chipTag=e=>{
+const s=es(e);
+if(e.g!=='doc')return e.st==='proj'?'из проекта':'';
+if(s==='act')return e.to?'до '+fmt(e.to):'';
+if(s==='future')return 'с '+fmt(e.fr);
+if(s==='expired')return 'утратил силу';
+if(s==='absent')return e.st==='proj'?'не опубликован':'не принят';
+if(s==='unk')return 'проект, дата не установлена';
+return 'проект';
+};
+const dim=e=>e.id!==st.sel&&((st.fkd&&e.kd===0)||(st.fs==='act'&&e.g==='doc'&&es(e)!=='act')||(st.fs==='proj'&&e.g==='doc'&&!['proj','unk'].includes(es(e))));
 
-function refreshCounts(){
-  document.querySelectorAll('section.category').forEach(sec=>{
-    const boxes = sec.querySelectorAll('input[type="checkbox"]');
-    const checked = sec.querySelectorAll('input[type="checkbox"]:checked').length;
-    const countEl = sec.querySelector('.count');
-    if(countEl) countEl.textContent = checked + ' / ' + boxes.length;
-  });
-  const all = document.querySelectorAll('main input[type="checkbox"]');
-  const allChecked = document.querySelectorAll('main input[type="checkbox"]:checked');
-  const pct = all.length ? Math.round(allChecked.length/all.length*100) : 0;
-  document.getElementById('progressFill').style.width = pct+'%';
-  document.getElementById('progressLabel').textContent = 'Собрано: '+allChecked.length+' из '+all.length;
-  document.getElementById('progressPct').textContent = pct+'%';
+let NB=new Map();
+const neighbors=()=>{
+const nb=new Map();
+(ADJ[st.sel]||[]).forEach(i=>{const l=L[i];if(ls(l)==='absent')return;const o=l.a===st.sel?l.b:l.a;if(!nb.has(o))nb.set(o,[]);nb.get(o).push(i)});
+return nb;
+};
+
+const cols=$('#cols');
+function renderCols(){
+NB=neighbors();
+let h='<svg class="wires" id="wires" aria-hidden="true"></svg>';
+G.forEach(([g,name],ci)=>{
+const items=E.filter(e=>e.g===g);
+h+=`<div class="col" data-c="${ci}"><div class="chd"><b>${name}</b><span>${items.length}</span></div>`;
+for(const sg of SGS[g]){
+const its=items.filter(e=>e.sg===sg);
+const key=g+'|'+sg;
+const op=st.all||st.open.has(key);
+const vis=its.filter(e=>op||e.id===st.sel||NB.has(e.id));
+const hid=its.length-vis.length;
+h+=`<button class="sg" data-sg="${esc(key)}" aria-expanded="${op}"><span>${esc(sg)} · ${its.length}</span><i title="${op?'свернуть':hid?'показать еще '+hid:'развернуть'}">${op?'▴':hid?'+'+hid:'▾'}</i></button>`;
+for(const e of vis){
+const c=['e','st-'+es(e)];
+if(e.kd===2)c.push('k2');
+if(e.id===st.sel)c.push('sel');else if(NB.has(e.id))c.push('nb');
+if(dim(e))c.push('dim');
+const tg=chipTag(e);
+h+=`<button class="${c.join(' ')}" data-id="${e.id}" data-c="${ci}"><span class="et">${esc(e.t)}</span>${tg?`<span class="tg">${esc(tg)}</span>`:''}</button>`;
+}
+}
+h+='</div>';
+});
+cols.innerHTML=h;
+drawWires();
 }
 
-function initCheckboxes(){
-  const state = loadState();
-  let autoId = 0;
-  document.querySelectorAll('main input[type="checkbox"]').forEach(cb=>{
-    if(!cb.dataset.id){ cb.dataset.id = 'auto-'+(autoId++)+'-'+Math.random().toString(36).slice(2,7); }
-    if(state[cb.dataset.id]) cb.checked = true;
-    cb.addEventListener('change', ()=>{
-      const st = loadState();
-      st[cb.dataset.id] = cb.checked;
-      saveState(st);
-      refreshCounts();
-    });
-  });
-  refreshCounts();
+function drawWires(){
+const svg=$('#wires');if(!svg)return;
+svg.setAttribute('width',cols.scrollWidth);svg.setAttribute('height',cols.scrollHeight);
+if(getComputedStyle(svg).display==='none'){svg.innerHTML='';return}
+const hr=cols.getBoundingClientRect();
+const rel=el=>{const r=el.getBoundingClientRect();return {x:r.left-hr.left,y:r.top-hr.top,w:r.width,h:r.height,c:+el.dataset.c}};
+const se=cols.querySelector(`.e[data-id="${st.sel}"]`);if(!se){svg.innerHTML='';return}
+const a=rel(se);let p='';
+NB.forEach((idx,o)=>{
+const el=cols.querySelector(`.e[data-id="${o}"]`);if(!el)return;
+const b=rel(el);const y1=a.y+a.h/2,y2=b.y+b.h/2;let d;
+if(b.c>a.c){const x1=a.x+a.w,x2=b.x,dx=Math.max(26,(x2-x1)/2);d=`M${x1},${y1}C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`}
+else if(b.c<a.c){const x1=a.x,x2=b.x+b.w,dx=Math.max(26,(x1-x2)/2);d=`M${x1},${y1}C${x1-dx},${y1} ${x2+dx},${y2} ${x2},${y2}`}
+else{const x1=a.x,x2=b.x,bl=14+Math.min(16,Math.abs(y2-y1)/20);d=`M${x1},${y1}C${x1-bl},${y1} ${x2-bl},${y2} ${x2},${y2}`}
+const fd=el.classList.contains('dim')?' fd':'';
+idx.forEach(i=>{const l=L[i];p+=`<path class="w w-${l.s} ws-${ls(l)}${fd}" data-lk="${i}" d="${d}"/>`});
+});
+svg.innerHTML=p;
 }
 
-function toggle(h2){
-  h2.parentElement.classList.toggle('collapsed');
+const card=$('#card');
+function renderCard(){
+const e=byId[st.sel];if(!e)return;
+const sl=stLabel(e);
+let dates=[];
+if(e.g==='doc'){if(e.ad)dates.push('принят '+fmt(e.ad));if(e.fr)dates.push('в силе с '+fmt(e.fr));if(e.to)dates.push('до '+fmt(e.to));if(e.pub)dates.push(e.pq||('опубликован '+fmt(e.pub)))}
+const kinds=Object.keys(REL);const groups=[];let n=0;
+for(const k of kinds)for(const dir of [0,1]){
+const rows=(ADJ[e.id]||[]).filter(i=>L[i].k===k&&(dir?L[i].b===e.id:L[i].a===e.id)&&ls(L[i])!=='absent');
+if(!rows.length)continue;
+rows.sort((x,y)=>{const ox=dir?L[x].a:L[x].b,oy=dir?L[y].a:L[y].b;return G.findIndex(g=>g[0]===byId[ox].g)-G.findIndex(g=>g[0]===byId[oy].g)||byId[ox].t.localeCompare(byId[oy].t,'ru')});
+n+=rows.length;
+groups.push(`<h4>${REL[k][dir]}</h4>`+rows.map(i=>{const l=L[i];const o=dir?l.a:l.b;const s=ls(l);const t=[SN[l.s],lsText(l,s)].filter(Boolean).join(', ');const nt=note(l);
+return `<button class="lr s-${l.s} ls-${s}" data-go="${o}" data-lk="${i}"><span class="lt">${esc(byId[o].t)}</span><em>${esc(t)}</em>${nt?`<small>${esc(nt)}</small>`:''}</button>`}).join(''));
 }
-function expandAll(){
-  document.querySelectorAll('section.category').forEach(s=>s.classList.remove('collapsed'));
-}
-function collapseAll(){
-  document.querySelectorAll('section.category').forEach(s=>s.classList.add('collapsed'));
-}
-function resetAll(){
-  if(!confirm('Сбросить все отмеченные пункты?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  document.querySelectorAll('main input[type="checkbox"]').forEach(cb=>cb.checked=false);
-  refreshCounts();
-}
-function addItem(btn, sectionId, prefix){
-  const input = btn.previousElementSibling;
-  const val = input.value.trim();
-  if(!val) return;
-  const label = document.createElement('label');
-  label.className='item';
-  const id = prefix+'-custom-'+Date.now();
-  label.innerHTML = '<input type="checkbox" data-id="'+id+'"><span class="txt"></span>';
-  label.querySelector('.txt').textContent = val;
-  btn.parentElement.parentElement.insertBefore(label, btn.parentElement);
-  input.value='';
-  const cb = label.querySelector('input');
-  cb.addEventListener('change', ()=>{
-    const st = loadState();
-    st[cb.dataset.id] = cb.checked;
-    saveState(st);
-    refreshCounts();
-  });
-  refreshCounts();
+card.innerHTML=`<div class="cbar"><button id="back" ${st.hist.length?'':'disabled'}>← Назад</button><span class="ck">${GN[e.g]} · ${esc(e.sg)}</span><button id="cmin" class="onlys" aria-label="Свернуть карточку">${card.classList.contains('min')?'Развернуть':'Свернуть'}</button></div>
+<h2>${esc(e.t)}</h2>${e.f?`<p class="full">${esc(e.f)}</p>`:''}${e.org?`<p class="full">Кто выпускает: ${esc(e.org.join('; '))}</p>`:''}
+${sl||dates.length?`<p class="bds">${sl?`<span class="bd b-${sl[0]}">${esc(sl[1])}</span>`:''}${dates.length?`<span>${esc(dates.join(' · '))}</span>`:''}</p>`:''}
+<p>${esc(e.d)}</p>${e.k?`<p><b>Для КД.</b> ${esc(e.k)}</p>`:''}${e.gap?`<p class="gap"><b>Пробел в данных.</b> ${esc(e.gap)}</p>`:''}
+${/^c-ud[456]$/.test(e.id)?`<h3>Что требует ${e.id.slice(4)} УД</h3><p class="full">Полный набор уровня: требования, унаследованные от менее строгих уровней, и новые (выделены). Приказ ФСТЭК 76, по открытой выписке.</p>${udList(+e.id.slice(4))}`:''}${e.id==='c-ud'?`<h3>Требования по уровням 6, 5, 4</h3><p class="full">Приказ ФСТЭК 76, по открытой выписке. 1-3 УД в выписке не раскрыты.</p>${udCompare()}`:''}
+<h3>Связи на ${fmt(st.D)}: ${n}</h3>${groups.join('')||'<p class="full">Связей нет.</p>'}
+${e.src&&e.src.length?`<h3>Источники</h3><ul class="src">${e.src.map(s=>`<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('')}</ul>`:''}`;
 }
 
-function loadTripInfo(){
-  const info = JSON.parse(localStorage.getItem(INFO_KEY) || '{}');
-  ['fest-name','fest-dates','fest-place','fest-people'].forEach(id=>{
-    if(info[id]) document.getElementById(id).value = info[id];
-    document.getElementById(id).addEventListener('input', ()=>{
-      const cur = JSON.parse(localStorage.getItem(INFO_KEY) || '{}');
-      cur[id] = document.getElementById(id).value;
-      localStorage.setItem(INFO_KEY, JSON.stringify(cur));
-    });
-  });
+const sheet=()=>document.body.classList.toggle('sheet',!card.classList.contains('min'));
+function select(id,push){
+if(!byId[id])return;
+if(push&&st.sel&&st.sel!==id)st.hist.push(st.sel);
+st.sel=id;card.classList.remove('min');sheet();
+try{history.replaceState(null,'','#'+id)}catch(x){}
+renderCols();renderCard();
 }
 
-initCheckboxes();
-loadTripInfo();
+/* дата */
+const rng=$('#drange');rng.max=DATES.length-1;
+const ti=DATES.indexOf(TODAY);
+const TK=[ti];['2024','2036','2030','2026','2028','2025','2027','2031'].forEach(y=>{const i=DATES.findIndex(d=>d.startsWith(y));if(i>=0&&!TK.includes(i))TK.push(i)});
+$('#ticks').innerHTML=TK.map(i=>`<span class="${i===ti?'now':''}" style="left:${i/(DATES.length-1)*100}%">${i===ti?'дата сбора':DATES[i].slice(0,4)}</span>`).join('');
+const layoutTicks=()=>{const kept=[];[...$('#ticks').children].forEach(sp=>{sp.classList.remove('hid');const r=sp.getBoundingClientRect();if(kept.some(k=>r.left<k.right+8&&r.right>k.left-8))sp.classList.add('hid');else kept.push(r)})};
+new ResizeObserver(layoutTicks).observe($('#ticks'));
+const EV=[];
+E.forEach(e=>{if(e.g!=='doc'||e.st==='proj')return;if(e.fr)EV.push([e.fr,e.t+': вступает в силу']);if(e.to)EV.push([e.to,e.t+': утрачивает силу'])});
+L.forEach(l=>{if(byId[l.a].g!=='doc'||l.ev===0)return;if(l.fr&&l.fr!==byId[l.a].fr)EV.push([l.fr,byId[l.a].t+': '+(l.ev||(l.ph?l.ph[0][1]:l.n))]);if(l.ph)l.ph.slice(1).forEach(([d,t])=>EV.push([d,byId[l.a].t+': '+t]))});
+(window.KD_DATA.EVX||[]).forEach(v=>EV.push(v));
+const EVU=[...new Map(EV.map(v=>[v[0]+v[1],v])).values()].sort((a,b)=>a[0]<b[0]?-1:1);
+const AREA={'h-ivke':'Учет электроэнергии: ИВКЭ и ИВК','h-meter':'Учет электроэнергии: счетчики','h-kkt':'Кассы (ФН)','h-regem':'Маркировка','h-taho':'Тахографы','h-obu':'«Платон»','h-bas':'БАС'};
+const areaOn=id=>(ADJ[id]||[]).some(i=>{const l=L[i];if(l.s!=='m'||ls(l)!=='act')return false;return byId[id].g==='hw'?l.a===id&&l.k==='has'&&byId[l.b].kd===2:l.b===id&&byId[l.a].g==='doc'&&['req','spec'].includes(l.k)});
+const areas=()=>{const v=Object.values(AREA);return [...new Set(Object.keys(AREA).filter(areaOn).map(id=>AREA[id]))].sort((a,b)=>v.indexOf(a)-v.indexOf(b))};
+const PRN={'d-dsi-app':'«ДСИ. Требования к АПП»','d-bis':'«Безопасность ИС»'};
+/* подсветка: фрагменты, которых не было на предыдущей дате */
+const PREV={};
+const markNew=(k,els)=>{const prev=PREV[k],cur=new Set();els.forEach(el=>{const t=el.textContent.trim();cur.add(t);if(prev&&!prev.has(t)){if(el.closest('.chips'))el.classList.add('nw');else el.innerHTML=`<mark class="nw">${el.innerHTML}</mark>`}});PREV[k]=cur};
+function renderLead(){
+const D=st.D,ar=areas();
+const n1=[];
+if(ar.includes('БАС')&&es(byId['d-1701p'])==='proj')n1.push('БАС: Минтранс предлагает отложить требование о СКЗИ до 01.03.2028 (проект).');
+if(es(byId['d-440'])==='expired')n1.push('Тахографы: приказ 440 утратил силу 01.03.2027, новый пока в проекте.');
+const t2=es(byId['d-1912'])!=='act'?'Еще не действует.':D<'2024-09-01'?'Принят; требование к ЗОКИИ вступает 01.09.2024.':D<'2030-01-01'?'Обязателен на ЗОКИИ для приобретаемых ПАК.':'Обязателен на ЗОКИИ для всех ПАК.';
+const fs=Object.keys(PRN).filter(id=>es(byId[id])==='proj').map(id=>PRN[id]);
+const pr=[];if(fs.length)pr.push('ФСТЭК (ТК 362): '+fs.join(', '));if(es(byId['d-gostdpak'])==='proj')pr.push('ТК 167: ГОСТ Р о ДПАК, где КД дополнительный режим');
+const b3=(pr.length?`<p>В проектах документов:</p><ul class="pl">${pr.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'<p>Нет ни в действующих актах, ни в опубликованных проектах.</p>')+(!fs.length&&D<'2026-09-30'?'<p class="sm">Проекты ФСТЭК о платформе и кристалле опубликованы 30.09.2026.</p>':'')+(fs.length?'<p>Если проекты примут, КД понадобится в каждом сервере и ПК на значимых объектах. Условия: Росстандарт утвердит стандарты, а подзаконный акт сошлется на них и укажет уровень доверия платформы. От уровня зависит, хватит ли программного ДКБ или нужен аппаратный КД.</p>':'');
+$('#lead').innerHTML=`<p class="lcap ldate">Вывод на ${fmt(D)}</p><dl class="ldl">`+
+`<dt>КД или СКЗИ обязательны в изделии</dt><dd><p>Доверенная загрузка 4 класса: АМДЗ и СДЗ уровня BIOS на значимых объектах 1 категории и в системах персональных данных УЗ1 и УЗ2.</p><p>По отраслевым требованиям:</p><ul class="chips">${ar.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${n1.map(t=>`<p class="sm">${esc(t)}</p>`).join('')}<p>Шифровальные средства как изделия: носители КЭП, криптошлюзы, VPN-шлюзы, HSM.</p></dd>`+
+`<dt>Доверенный ПАК (ПП&nbsp;1912)</dt><dd><p>${esc(t2)}</p><p class="sm">КД в критериях доверенности нет.</p></dd>`+
+`<dt>КД в платформе и кристалле</dt><dd>${b3}</dd></dl>`+
+(D>TODAY?'<p class="lcap" style="margin:8px 0 0">Проекты показаны со статусом на 02.12.2026: их принятие ползунок не прогнозирует.</p>':'');
+markNew('lead',$('#lead').querySelectorAll('.chips li, dd>p, .pl li, #lead>p:not(.ldate)'));
+}
+function renderDate(){
+$('#dbig').textContent=fmt(st.D);
+$('#dcap').textContent=st.D===TODAY?'дата сбора данных':st.D<TODAY?'срез в прошлом':'по уже принятым актам';
+rng.value=DATES.indexOf(st.D);rng.setAttribute('aria-valuetext',fmt(st.D)+(st.D===TODAY?', дата сбора данных':''));
+const docs=E.filter(e=>e.g==='doc');
+$('#n1').textContent=docs.filter(e=>es(e)==='act').length;
+$('#n2').textContent=docs.filter(e=>es(e)==='proj').length;
+$('#n2l').textContent=st.D<TODAY?'опубликованных проектов (из известных на 02.12.2026)':'проектов в работе';
+$('#n3').textContent=areas().length;
+renderLead();
+const nx=EVU.filter(v=>v[0]>st.D).slice(0,3);
+$('#next').innerHTML=nx.length?'<p>Дальше:</p><ul>'+nx.map(v=>`<li><b>${fmt(v[0])}</b> ${esc(v[1])}</li>`).join('')+'</ul>':'<p>Дальше по принятым актам событий нет.</p>';
+markNew('next',$('#next').querySelectorAll('li'));
+}
+function setDate(i){i=Math.max(0,Math.min(DATES.length-1,i));st.D=DATES[i];renderDate();renderCols();renderCard();if(st.tab==='eu')drawEu();if(st.tab==='mx')renderMx()}
+rng.addEventListener('input',()=>setDate(+rng.value));
+$('#dprev').addEventListener('click',()=>setDate(DATES.indexOf(st.D)-1));
+$('#dnext').addEventListener('click',()=>setDate(DATES.indexOf(st.D)+1));
+$('#dtoday').addEventListener('click',()=>setDate(ti));
+
+/* навигатор: события */
+cols.addEventListener('click',ev=>{
+const b=ev.target.closest('button');if(!b)return;
+if(b.dataset.sg){const k=b.dataset.sg;if(st.all){st.all=false;st.open=new Set(Object.keys(SGS).flatMap(g=>SGS[g].map(s=>g+'|'+s)));st.open.delete(k);setMode()}else{st.open.has(k)?st.open.delete(k):st.open.add(k)}renderCols();return}
+if(b.dataset.id)select(b.dataset.id,true);
+});
+card.addEventListener('click',ev=>{
+const b=ev.target.closest('button');if(!b)return;
+if(b.id==='back'){const p=st.hist.pop();if(p)select(p,false);return}
+if(b.id==='cmin'){card.classList.toggle('min');b.textContent=card.classList.contains('min')?'Развернуть':'Свернуть';sheet();return}
+if(b.dataset.go)select(b.dataset.go,true);
+});
+const hot=(i,on)=>document.querySelectorAll(`#wires path[data-lk="${i}"]`).forEach(p=>p.classList.toggle('hot',on));
+card.addEventListener('pointerover',ev=>{const b=ev.target.closest('[data-lk]');if(b)hot(b.dataset.lk,true)});
+card.addEventListener('pointerout',ev=>{const b=ev.target.closest('[data-lk]');if(b)hot(b.dataset.lk,false)});
+function setMode(){$('#m-focus').setAttribute('aria-pressed',String(!st.all));$('#m-all').setAttribute('aria-pressed',String(st.all))}
+$('#m-focus').addEventListener('click',()=>{st.all=false;st.open.clear();setMode();renderCols()});
+$('#m-all').addEventListener('click',()=>{st.all=true;setMode();renderCols()});
+document.querySelectorAll('[data-fs]').forEach(b=>b.addEventListener('click',()=>{st.fs=b.dataset.fs;document.querySelectorAll('[data-fs]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderCols()}));
+$('#fkd').addEventListener('change',ev=>{st.fkd=ev.target.checked;renderCols()});
+
+/* поиск */
+const q=$('#q'),qr=$('#qr');let qi=0,qm=[];
+const qrender=()=>{qr.innerHTML=qm.map((e,i)=>`<button class="${i===qi?'on':''}" data-id="${e.id}">${esc(e.t)}<small>${GN[e.g]} · ${esc(e.sg)}</small></button>`).join('');qr.hidden=!qm.length};
+q.addEventListener('input',()=>{const s=q.value.trim().toLowerCase();qi=0;qm=s?E.filter(e=>(e.t+' '+(e.f||'')+' '+e.d).toLowerCase().includes(s)).sort((a,b)=>(b.t.toLowerCase().includes(s))-(a.t.toLowerCase().includes(s))).slice(0,10):[];qrender()});
+q.addEventListener('keydown',ev=>{if(!qm.length)return;if(ev.key==='ArrowDown'){qi=(qi+1)%qm.length;qrender();ev.preventDefault()}else if(ev.key==='ArrowUp'){qi=(qi-1+qm.length)%qm.length;qrender();ev.preventDefault()}else if(ev.key==='Enter'){pick(qm[qi].id)}else if(ev.key==='Escape'){qm=[];qrender()}});
+qr.addEventListener('click',ev=>{const b=ev.target.closest('[data-id]');if(b)pick(b.dataset.id)});
+function pick(id){q.value='';qm=[];qrender();showTab('nav');select(id,true)}
+document.addEventListener('pointerdown',ev=>{if(!qr.hidden&&!ev.target.closest('.srch')){qm=[];qrender()}});
+
+/* вкладки */
+function showTab(t){
+st.tab=t;
+[['nav','t-nav','v-nav'],['eu','t-eu','v-eu'],['mx','t-mx','v-mx']].forEach(([k,tb,v])=>{$('#'+tb).setAttribute('aria-selected',String(k===t));$('#'+v).hidden=k!==t});
+document.body.classList.toggle('navon',t==='nav');
+if(t==='nav')requestAnimationFrame(drawWires);
+if(t==='eu')drawEu();
+if(t==='mx')renderMx();
+}
+$('#t-nav').addEventListener('click',()=>showTab('nav'));
+$('#t-eu').addEventListener('click',()=>showTab('eu'));
+$('#t-mx').addEventListener('click',()=>showTab('mx'));
+const go=id=>{showTab('nav');select(id,true);window.scrollTo({top:$('#v-nav').offsetTop-8,behavior:'auto'})};
+
+/* вложенность контуров */
+const EU=[{id:'z-kii',x0:.2,y0:.04,x1:.8,y1:.95},{id:'z-zo',x0:.36,y0:.15,x1:.76,y1:.88},{id:'z-gis',x0:.26,y0:.24,x1:.99,y1:.41,da:''},{id:'z-ispdn',x0:.28,y0:.35,x1:.97,y1:.53,da:'8 5'},{id:'z-asutp',x0:.01,y0:.63,x1:.72,y1:.81,da:'2 4'}];
+const ZO=EU[1],zl=ZO.x0,zw=(ZO.x1-ZO.x0)/3;const ZOs=['z-zo1','z-zo2','z-zo3'];
+const SL=[['z-zo3',zl],['z-zo2',zl+zw],['z-zo1',zl+2*zw]];
+const LBS=[['КИИ',.5,.085],['ЗОКИИ',.56,.135],['кат. 3',zl+zw/2,.595],['кат. 2',zl+zw*1.5,.595],['кат. 1',zl+zw*2.5,.595],['без',.28,.875],['кат.',.28,.915],['ГИС',.895,.305],['ИСПДн',.885,.48],['АСУ ТП',.105,.73]];
+const LB=[['Объекты КИИ',.5,.085],['Значимые объекты КИИ',.56,.135],['ЗОКИИ 3',zl+zw/2,.595],['ЗОКИИ 2',zl+zw*1.5,.595],['ЗОКИИ 1',zl+zw*2.5,.595],['КИИ без',.28,.875],['категории',.28,.915],['ГИС',.895,.305],['ИСПДн',.885,.48],['АСУ ТП',.105,.73]];
+const inside=(s,x,y)=>x>=s.x0&&x<=s.x1&&y>=s.y0&&y<=s.y1;
+const regionAt=(x,y)=>{
+const S=EU.filter(s=>inside(s,x,y)).map(s=>s.id);
+if(S.includes('z-zo')){const sl=SL.filter(s=>x>=s[1]).pop();S.push(sl?sl[0]:'z-zo3')}
+else if(S.includes('z-kii'))S.push('z-kii0');
+return {S,x,y};
+};
+st.region=regionAt(zl+zw*2.25,.675);st.layer='ud';
+const UDL={'c-ud4':4,'c-ud5':5,'c-ud6':6};
+const udOf=S=>{const zo=S.some(z=>ZOs.includes(z));const zs=[];for(const z of S){if(zo&&z==='z-asutp')continue;const lv=(ADJ[z]||[]).filter(i=>L[i].k==='need'&&L[i].b===z&&UDL[L[i].a]&&ls(L[i])==='act').map(i=>({v:UDL[L[i].a],n:L[i].n}));if(lv.length)zs.push({z,lv:lv.sort((x,y)=>x.v-y.v)})}if(!zs.length)return null;const lo=Math.min(...zs.flatMap(o=>o.lv.map(x=>x.v)));const hi=Math.min(...zs.map(o=>o.lv[o.lv.length-1].v));return {lo,hi,zs}};
+const eusvg=$('#eusvg');
+const grid=()=>{const xs=[...new Set([0,1,...EU.flatMap(s=>[s.x0,s.x1]),...SL.map(s=>s[1])])].sort((a,b)=>a-b);const ys=[...new Set([0,1,...EU.flatMap(s=>[s.y0,s.y1])])].sort((a,b)=>a-b);const out=[];for(let i=0;i<xs.length-1;i++)for(let j=0;j<ys.length-1;j++){const S=regionAt((xs[i]+xs[i+1])/2,(ys[j]+ys[j+1])/2).S;out.push({x0:xs[i],x1:xs[i+1],y0:ys[j],y1:ys[j+1],S,u:udOf(S)})}return out};
+const cells=(W,H)=>`<g clip-path="url(#cu)" shape-rendering="crispEdges">`+grid().filter(c=>c.u).map(c=>{const r=`x="${c.x0*W}" y="${c.y0*H}" width="${(c.x1-c.x0)*W}" height="${(c.y1-c.y0)*H}"`;return `<rect ${r} style="fill:var(--u${c.u.hi})" stroke="none"/>`+(c.u.lo<c.u.hi?`<rect ${r} fill="url(#uhatch)" stroke="none"/>`:'')}).join('')+'</g>';
+const cellLabels=(W,H,lb,cw)=>grid().filter(c=>c.u&&(c.x1-c.x0)*W>=(cw<4?30:44)&&(c.y1-c.y0)*H>=(cw<4?18:22)&&!lb.some(([t,x,y])=>{const hw=t.length*cw/W;return x-hw<=c.x1&&x+hw>=c.x0&&y>=c.y0+.01&&y-.035<=c.y1})).map(c=>`<text class="uv${c.u.lo===c.u.hi&&c.u.hi===4?' uv4':''}" x="${(c.x0+c.x1)/2*W}" y="${(c.y0+c.y1)/2*H+5}" text-anchor="middle">${c.u.lo<c.u.hi?c.u.lo+'-'+c.u.hi:c.u.hi}</text>`).join('');
+function drawEu(){
+document.querySelectorAll('.eut [data-l]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===st.layer)));
+$('#udlg').hidden=st.layer!=='ud';$('#udnote').hidden=st.layer!=='ud';
+syncCtor();
+const W=eusvg.clientWidth,H=eusvg.clientHeight;if(!W)return;
+const sm=W<520,lb=sm?LBS:LB,cw=sm?3.4:4.4;eusvg.classList.toggle('sm',sm);
+const sh=(s,a='')=>`<rect x="${s.x0*W}" y="${s.y0*H}" width="${(s.x1-s.x0)*W}" height="${(s.y1-s.y0)*H}" rx="12"${a}/>`;
+const R=st.region;let mask='';
+if(R&&R.x!=null){
+let inner='<rect width="100%" height="100%" fill="#fff"/>';
+EU.filter(s=>R.S.includes(s.id)).forEach(s=>{inner=`<g clip-path="url(#cp-${s.id})">${inner}</g>`});
+const sl=SL.find(s=>R.S.includes(s[0]));
+if(sl)inner=`<g clip-path="url(#cps-${sl[0]})">${inner}</g>`;
+mask=`<mask id="rmask"><rect width="100%" height="100%" fill="#000"/>${inner}${EU.filter(s=>!R.S.includes(s.id)).map(s=>sh(s,' fill="#000"')).join('')}</mask>`;
+}
+const ink=getComputedStyle(document.body).color;
+eusvg.innerHTML=`<defs><pattern id="uhatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${ink}" stroke-width="2" opacity=".4"/></pattern>${EU.map(s=>`<clipPath id="cp-${s.id}">${sh(s)}</clipPath>`).join('')}<clipPath id="cu">${EU.slice(1).map(s=>sh(s)).join('')}</clipPath>${SL.map(s=>`<clipPath id="cps-${s[0]}"><rect x="${s[1]*W}" y="0" width="${zw*W}" height="${H}"/></clipPath>`).join('')}${mask}</defs>
+<g fill="none" stroke="${ink}" stroke-width="2">
+${sh(EU[0],` fill="color-mix(in srgb, ${ink} 4%, transparent)"`)}
+${st.layer==='ud'?cells(W,H):''}
+${sh(ZO,st.layer==='ud'?'':' style="fill:var(--hl)"')}
+<g clip-path="url(#cp-z-zo)" stroke-width="1.5">${SL.slice(1).map(s=>`<line x1="${s[1]*W}" x2="${s[1]*W}" y1="0" y2="${H}"/>`).join('')}</g>
+${EU.slice(2).map(s=>sh(s,s.da?` stroke-dasharray="${s.da}"`:'')).join('')}
+</g>
+${R&&R.x!=null?`<rect width="100%" height="100%" mask="url(#rmask)" style="fill:var(--acc)" opacity="${st.layer==='ud'?.78:.4}"/><circle cx="${R.x*W}" cy="${R.y*H}" r="5" style="fill:var(--acc)" stroke="var(--bg)" stroke-width="2"/>`:''}
+${st.layer==='ud'?cellLabels(W,H,lb,cw):''}
+${lb.map(([t,x,y])=>`<text x="${x*W}" y="${y*H}" text-anchor="middle">${esc(t)}</text>`).join('')}`;
+renderRp();
+}
+document.querySelectorAll('.eut [data-l]').forEach(b=>b.addEventListener('click',()=>{st.layer=b.dataset.l;drawEu()}));
+const euRO=new ResizeObserver(()=>{if(st.tab==='eu')drawEu()});euRO.observe(eusvg);
+eusvg.addEventListener('click',ev=>{const r=eusvg.getBoundingClientRect();st.region=regionAt((ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height);drawEu()});
+const ctor=$('#ctor');
+const ctorS=()=>{const b=(ctor.querySelector('input[name=kb]:checked')||{}).value||'out';const S=b==='out'?[]:b==='z-kii0'?['z-kii','z-kii0']:['z-kii','z-zo',b];ctor.querySelectorAll('input[type=checkbox]:checked').forEach(c=>S.push(c.value));return S};
+const ckey=S=>S.filter(x=>x!=='z-kii'&&x!=='z-zo').sort().join('|');
+const ptOf=S=>{const k=ckey(S);const c=grid().find(g=>ckey(g.S)===k);return c?{x:c.x0+(c.x1-c.x0)*.25,y:c.y0+(c.y1-c.y0)*.25}:null};
+function syncCtor(){const R=st.region;const own=R&&!R.ind;const S=own?R.S:[];const b=own?(S.find(z=>ZOs.includes(z))||(S.includes('z-kii0')?'z-kii0':'out')):null;ctor.querySelectorAll('input[name=kb]').forEach(i=>{i.checked=i.value===b});ctor.querySelectorAll('input[type=checkbox]').forEach(i=>{i.checked=S.includes(i.value)})}
+ctor.addEventListener('change',()=>{const S=ctorS();const p=ptOf(S);st.region={S,x:p?p.x:null,y:p?p.y:null};drawEu()});
+const IND=E.filter(e=>e.g==='zone'&&(e.sg==='Отраслевые'||e.sg==='Режимы'));
+$('#inds').innerHTML=IND.map(e=>`<button data-z="${e.id}" aria-pressed="false">${esc(e.t)}</button>`).join('');
+$('#inds').addEventListener('click',ev=>{const b=ev.target.closest('[data-z]');if(!b)return;st.region={S:[b.dataset.z],ind:true};drawEu()});
+const rp=$('#rp');
+function renderRp(){
+const R=st.region;
+document.querySelectorAll('#inds [data-z]').forEach(b=>b.setAttribute('aria-pressed',String(!!(R&&R.ind&&R.S[0]===b.dataset.z))));
+if(!R){rp.innerHTML='';$('#eusum').textContent='';return}
+const S=R.S;
+const NO=['z-zo1','z-zo2','z-zo3','z-kii0','z-kii','z-gis','z-ispdn','z-asutp'];
+const names=S.filter(id=>id!=='z-zo'&&!(id==='z-kii'&&S.length>1&&S.some(x=>x==='z-kii0'||x.startsWith('z-zo')))).sort((a,b)=>NO.indexOf(a)-NO.indexOf(b)).map(id=>byId[id].t);
+const ttl=names.length?names.join(' ∩ ')+(!R.ind&&!S.includes('z-kii')?' (вне КИИ)':''):'Вне КИИ, ГИС, ИСПДн и АСУ ТП';
+let h=`<div class="cbar"><span class="ck">Область на ${fmt(st.D)}</span></div><h2 style="font:700 22px/1.15 'Space Grotesk',sans-serif;margin:4px 0 8px">${esc(ttl)}</h2>`;
+if(!R.ind&&R.x==null)h+='<p class="full">Такое сочетание на схеме не показано: полосы контуров на ней не пересекаются. Требования ниже действуют одновременно.</p>';
+if(S.includes('z-asutp')&&S.some(z=>ZOs.includes(z)))h+='<p class="full">АСУ, являющаяся значимым объектом, защищается по приказам ФСТЭК 239 и 235 (п. 1 приказа 31 в ред. приказа 138), поэтому минимальный УД задает категория значимости, а не класс АСУ ТП.</p>';
+if(!names.length)h+='<p>Требований к защите системы здесь нет. Действуют только отраслевые требования к изделию (кнопки под схемой) и национальный режим закупок.</p>';
+else if(S.length>2)h+='<p class="full">Требования всех контуров области действуют одновременно.</p>';
+const u=udOf(S);
+$('#eusum').innerHTML=`${esc(ttl)}${u?': минимальный УД СЗИ '+u.hi:''}. <button type="button" id="torp">К требованиям ↓</button>`;
+if(u){const det=u.zs.map(o=>`<li>${esc(byId[o.z].t)}: ${esc(o.lv.map(x=>(x.n&&x.n!=='минимум'?x.n+': ':'')+x.v+' УД').join('; '))}</li>`).join('');
+const strict=u.zs.flatMap(o=>o.lv.filter(x=>x.v<u.hi).map(x=>`${x.v} УД, если ${byId[o.z].t}: ${x.n}`));
+const lvs=[...new Set(u.zs.flatMap(o=>o.lv.map(x=>x.v)).filter(v=>v<u.hi))].sort();
+h+=`<div class="udb"><b>Минимальный УД СЗИ: ${u.hi}</b>${strict.length?`<p style="margin:4px 0 0">Строже: ${esc(strict.join('; '))}.</p>`:''}<ul>${det}</ul><details class="udd"><summary>Что требует ${u.hi} УД</summary>${udList(u.hi)}</details><p style="margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px">${[u.hi,...lvs].map(v=>`<button class="rgbtn" data-go="c-ud${v}">Карточка ${v} УД</button>`).join('')}<button class="rgbtn" data-go="c-ud">Сравнить 6, 5, 4 УД</button></p><p class="full" style="margin:6px 0 0">Для сертифицированных СЗИ, применяемых в системе; действует самый строгий уровень из пересекающихся контуров (приказ ФСТЭК 76).</p></div>`}
+else if(names.length)h+='<div class="udb"><b>Требований к УД СЗИ нет</b></div>';
+const order=['z-zo1','z-zo2','z-zo3','z-zo','z-kii0','z-kii','z-gis','z-ispdn','z-asutp'];
+const ids=[...S].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+for(const z of ids){
+const rows=(ADJ[z]||[]).filter(i=>L[i].b===z&&['app','need','def'].includes(L[i].k)&&ls(L[i])!=='absent');
+h+=`<h3 style="font:700 15px/1.2 'Space Grotesk',sans-serif;margin:16px 0 4px;border-bottom:1.5px solid var(--ink);padding-bottom:4px">${esc(byId[z].t)}</h3>`;
+if(!rows.length){h+=`<p class="full">${esc(byId[z].d)}</p>`;continue}
+h+='<ul>'+rows.map(i=>{const l=L[i];const s=ls(l);const e=byId[l.a];const t=[l.k==='need'?'требуется':SN[l.s],lsText(l,s)].filter(Boolean).join(', ');return `<li><button data-go="${e.id}" style="${s==='expired'?'text-decoration:line-through;opacity:.6':s==='future'?'opacity:.65':''}">${esc(e.t)}<small>${esc([t,note(l)].filter(Boolean).join(': '))}</small></button></li>`}).join('')+'</ul>';
+}
+rp.innerHTML=h;
+}
+rp.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('#eusum').addEventListener('click',ev=>{if(ev.target.id==='torp')rp.scrollIntoView({block:'start'})});
+
+/* матрица */
+const mx=$('#mx'),mxi=$('#mxi');
+const MXM=new Map(MX.map(([r,c,k,n])=>[r+'|'+c,{k,n}]));
+const KN={y:'закрывает по тексту документа',p:'допускается проектом',c:'в составе изделия или объект требования',e:'оценка составителя по функциям'};
+function renderMx(){
+const rows=E.filter(e=>e.g==='impl');
+let h=`<thead><tr><th>Реализация КД</th>${MC.map(c=>`<th><button data-go="${c.ref}">${esc(c.t)}</button></th>`).join('')}</tr></thead><tbody>`;
+for(const sg of SGS.impl){
+h+=`<tr class="gr"><th>${esc(sg)}</th><td colspan="${MC.length}"></td></tr>`;
+for(const r of rows.filter(x=>x.sg===sg)){
+h+=`<tr><th><button data-go="${r.id}">${esc(r.t)}</button></th>`+MC.map(c=>{const v=MXM.get(r.id+'|'+c.id);const on=st.cell[0]===r.id&&st.cell[1]===c.id;return v?`<td class="cl"><button class="cell${on?' on':''}" data-cell="${r.id}|${c.id}" aria-label="${esc(r.t+': '+c.t+': '+KN[v.k])}"><span class="mk k-${v.k}"></span></button></td>`:`<td class="cl${c.note?' none':''}"></td>`}).join('')+'</tr>';
+}
+}
+mx.innerHTML=h+'</tbody>';
+const [ri,ci]=st.cell;const v=MXM.get(ri+'|'+ci);const c=MC.find(x=>x.id===ci);
+mxi.innerHTML=v?`<p><b>${esc(byId[ri].t)} × ${esc(c.t)}</b></p><p><span class="mk k-${v.k}" style="vertical-align:-3px;margin-right:6px"></span>${esc(KN[v.k])}: ${esc(v.n)}</p>`:'';
+const empty=MC.find(x=>x.note);
+mxi.innerHTML+=`<p class="full" style="margin-top:8px"><b>${esc(empty.t)}.</b> ${esc(empty.note)}</p>`;
+}
+mx.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.cell){st.cell=b.dataset.cell.split('|');renderMx();return}if(b.dataset.go)go(b.dataset.go)});
+
+/* запуск */
+const navRO=new ResizeObserver(()=>{if(st.tab==='nav')drawWires()});navRO.observe(cols);
+new IntersectionObserver(en=>{document.body.classList.toggle('navvis',en[0].isIntersecting)}).observe($('#v-nav'));
+{const n=new Date(),rd=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(rd>TODAY)$('#stale').textContent=` Сегодня ${fmt(rd)}: изменения после ${fmt(TODAY)} на карте не учтены.`}
+window.addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(byId[h]&&h!==st.sel){showTab('nav');select(h,true)}});
+const h0=decodeURIComponent(location.hash.slice(1));if(byId[h0])st.sel=h0;
+if(matchMedia('(max-width:1399px)').matches)card.classList.add('min');
+sheet();renderDate();renderCols();renderCard();
+}
 </script>
-
 </body>
 </html>
